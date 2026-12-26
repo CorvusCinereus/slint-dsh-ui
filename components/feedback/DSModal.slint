@@ -1,0 +1,167 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+import { DSButton, DSButtonTheme } from "../buttons/DSButton.slint";
+import {
+    DSIconButton,
+    DSIconButtonSize,
+    DSIconButtonTheme,
+} from "../buttons/DSIconButton.slint";
+import { DSShadow } from "../internal/DSShadow.slint";
+
+export enum DSModalTheme {
+    /// Neutral information / form dialog.
+    default,
+    /// Confirmation dialog with a warning tile and a destructive confirm button.
+    warning,
+}
+
+/// Full-area modal overlay with a centered, rounded panel (DSH uses a 28px
+/// radius for dialogs). Put it as the last child of a container sized to the
+/// area to cover and drive it with `visible: ...`.
+export component DSModal inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <DSModalTheme> theme: DSModalTheme.default;
+    in property <string> confirm-label: "Confirm";
+    in property <string> cancel-label: "Cancel";
+    in property <bool> show-cancel: true;
+    callback confirm();
+    callback cancel();
+
+    width: 100%;
+    height: 100%;
+    visible: false;
+    background: DSTheme.bg-mask;
+
+    TouchArea {
+        clicked => { root.cancel(); }
+    }
+
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        padding: 16px;
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+            cross-axis-alignment: center;
+
+            panel := Rectangle {
+                width: min(500px, parent.width);
+                background: transparent;
+
+                DSShadow {
+                    width: 100%;
+                    height: 100%;
+                    radius: DSTheme.radius-panel;
+                    lift: 8px;
+                    strength: 3;
+                }
+
+                Rectangle {
+                    background: DSTheme.bg-layer-2;
+                    border-radius: DSTheme.radius-panel;
+                    border-width: 1px;
+                    border-color: DSTheme.border-l1;
+
+                    // Swallow clicks on the panel so they don't reach the mask behind.
+                    TouchArea { }
+
+                    VerticalLayout {
+                        padding: 24px;
+                        spacing: 16px;
+
+                        HorizontalLayout {
+                            spacing: 12px;
+                            cross-axis-alignment: start;
+
+                            if root.theme == DSModalTheme.warning: Rectangle {
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 10px;
+                                background: DSTheme.bg-warning-soft;
+
+                                DSIcon {
+                                    icon: DSIconName.warning;
+                                    size: 20px;
+                                    tint: DSTheme.warning;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 4px;
+                                horizontal-stretch: 1;
+
+                                Text {
+                                    text: root.title;
+                                    color: DSTheme.label-primary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: 18px;
+                                    font-weight: DSTheme.weight-semibold;
+                                    wrap: word-wrap;
+                                }
+
+                                if root.description != "": Text {
+                                    text: root.description;
+                                    color: DSTheme.label-secondary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: DSTheme.font-md;
+                                    wrap: word-wrap;
+                                }
+                            }
+
+                            DSIconButton {
+                                icon: DSIconName.close;
+                                label: "Close dialog";
+                                theme: DSIconButtonTheme.ghost;
+                                size: DSIconButtonSize.sm;
+                                clicked => { root.cancel(); }
+                            }
+                        }
+
+                        @children
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: end;
+                            cross-axis-alignment: center;
+
+                            if root.show-cancel: DSButton {
+                                text: root.cancel-label;
+                                theme: DSButtonTheme.ghost;
+                                clicked => { root.cancel(); }
+                            }
+
+                            DSButton {
+                                text: root.confirm-label;
+                                theme: root.theme == DSModalTheme.warning ? DSButtonTheme.danger : DSButtonTheme.primary;
+                                clicked => { root.confirm(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,160 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+// DeepSeek Harness inspired design tokens for the DS component library.
+//
+// DSTheme.dark is the single switch for light / dark appearance.
+// Components never hard-code palette colors: they read these semantic tokens,
+// so changing DSTheme.dark (from Slint or from Rust) repaints the whole UI.
+
+export global DSTheme {
+    /// Global light / dark switch. Set from Slint (`DSTheme.dark = true;`) or
+    /// from Rust (`ui.global::<DSTheme>().set_dark(true);`).
+    in-out property <bool> dark: false;
+
+    // ── Typography ──────────────────────────────────────────────────────────
+    out property <string> font-sans: "Noto Sans";
+    out property <string> font-mono: "JetBrains Mono";
+
+    out property <length> font-xs: 11px;
+    out property <length> font-sm: 12px;
+    out property <length> font-md: 13px;
+    out property <length> font-base: 14px;
+    out property <length> font-lg: 16px;
+    out property <length> font-xl: 20px;
+    out property <length> font-2xl: 26px;
+    out property <length> font-3xl: 34px;
+
+    out property <int> weight-regular: 400;
+    out property <int> weight-medium: 500;
+    out property <int> weight-semibold: 600;
+    out property <int> weight-bold: 700;
+
+    // ── Spacing scale (4px base) ────────────────────────────────────────────
+    out property <length> space-1: 4px;
+    out property <length> space-2: 8px;
+    out property <length> space-3: 12px;
+    out property <length> space-4: 16px;
+    out property <length> space-5: 20px;
+    out property <length> space-6: 24px;
+    out property <length> space-8: 32px;
+    out property <length> space-10: 40px;
+    out property <length> space-12: 48px;
+
+    // ── Radius scale (DSH unified corner radius) ────────────────────────────
+    out property <length> radius-xs: 4px;
+    out property <length> radius-sm: 8px;
+    out property <length> radius-md: 12px;
+    out property <length> radius-lg: 16px;
+    out property <length> radius-xl: 20px;
+    out property <length> radius-panel: 28px;
+    out property <length> radius-full: 999px;
+
+    // ── Motion ──────────────────────────────────────────────────────────────
+    out property <duration> duration-fast: 120ms;
+    out property <duration> duration-normal: 180ms;
+
+    // ── Surfaces ────────────────────────────────────────────────────────────
+    out property <brush> bg-card: dark ? #212123 : #fafafa;
+    out property <brush> bg-card-hover: dark ? #2c2c2e : #f2f3f5;
+    out property <brush> bg-base: dark ? #151517 : #ffffff;
+    out property <brush> bg-sidebar: dark ? #1b1b1c : #f9fafb;
+    out property <brush> bg-layer-1: dark ? #232324 : #ffffff;
+    out property <brush> bg-layer-2: dark ? #2c2c2e : #ffffff;
+    out property <brush> bg-layer-3: dark ? #353638 : #ffffff;
+    out property <brush> bg-elevated: dark ? #303136 : #ffffff;
+    out property <brush> bg-module: dark ? #353638 : #f5f6f7;
+    out property <brush> bg-hover: dark ? rgba(255, 255, 255, 0.08) : rgba(38, 49, 72, 0.06);
+    out property <brush> bg-active: dark ? rgba(255, 255, 255, 0.14) : rgba(38, 49, 72, 0.10);
+    out property <brush> bg-selected: dark ? #43454a : #ebecf2;
+    out property <brush> bg-selected-hover: dark ? #53565a : #e4e7ec;
+    out property <brush> bg-accent-soft: dark ? #34415b : #e4edfd;
+    out property <brush> bg-accent-soft-hover: dark ? #3d4b69 : #d8e6ff;
+    out property <brush> bg-input: dark ? #1b1b1c : #ffffff;
+    out property <brush> bg-code: dark ? #1b1b1c : #f9fafb;
+    out property <brush> bg-code-header: dark ? #2c2c2e : #f5f6f7;
+    out property <brush> bg-inline-code: dark ? #292929 : #fafafa;
+    out property <brush> bg-message: dark ? #2c2c2e : #edf3fe;
+    out property <brush> bg-toast: dark ? #43454a : #353638;
+    out property <brush> bg-tooltip: dark ? #43454a : #2c2c2e;
+    out property <brush> bg-mask: dark ? rgba(0, 0, 0, 0.50) : rgba(0, 0, 0, 0.24);
+    out property <brush> bg-skeleton: dark ? rgba(255, 255, 255, 0.08) : rgba(0, 0, 0, 0.04);
+
+    out property <brush> bg-info-soft: dark ? rgba(122, 170, 255, 0.14) : rgba(65, 118, 230, 0.10);
+    out property <brush> bg-success-soft: dark ? rgba(78, 209, 126, 0.14) : rgba(34, 197, 94, 0.10);
+    out property <brush> bg-warning-soft: dark ? rgba(247, 173, 49, 0.14) : rgba(245, 158, 11, 0.12);
+    out property <brush> bg-danger-soft: dark ? rgba(242, 90, 90, 0.14) : rgba(236, 19, 19, 0.08);
+
+    // ── Text ────────────────────────────────────────────────────────────────
+    out property <brush> label-primary: dark ? #f9fafb : #0f1115;
+    out property <brush> label-secondary: dark ? #cfd3d6 : #61666b;
+    out property <brush> label-tertiary: dark ? #adb2b8 : #81858c;
+    out property <brush> label-caption: dark ? #81858c : #adb2b8;
+    out property <brush> label-disabled: dark ? #61666b : #adb2b8;
+    out property <brush> label-accent: dark ? #f9fafb : #0e3074;
+    out property <brush> label-on-primary: dark ? #0f1115 : #ffffff;
+    out property <brush> label-on-accent: #ffffff;
+    out property <brush> label-on-danger: #ffffff;
+    out property <brush> label-on-toast: #ffffff;
+
+    // ── Borders ─────────────────────────────────────────────────────────────
+    out property <brush> border-l1: dark ? rgba(255, 255, 255, 0.06) : rgba(0, 0, 0, 0.04);
+    out property <brush> border-l2: dark ? rgba(255, 255, 255, 0.12) : rgba(0, 0, 0, 0.10);
+    out property <brush> border-l3: dark ? rgba(255, 255, 255, 0.16) : rgba(0, 0, 0, 0.12);
+    out property <brush> border-l4: dark ? rgba(255, 255, 255, 0.20) : rgba(0, 0, 0, 0.16);
+    out property <brush> border-selected: #adb2b8;
+
+    // ── Brand & action colors ───────────────────────────────────────────────
+    /// DeepSeek blue used for links, focus rings, active tabs and info states.
+    out property <brush> accent: dark ? #7aaaff : #4176e6;
+    out property <brush> accent-hover: dark ? #9bc0ff : #3468d6;
+    out property <brush> accent-fill: #4176e6;
+    out property <brush> accent-fill-hover: dark ? #5a8ef2 : #3468d6;
+    out property <brush> accent-fill-active: dark ? #4a7de0 : #2858c4;
+    out property <brush> focus-ring: dark ? #7aaaff : #4176e6;
+
+    // Primary actions are monochrome in DeepSeek Harness: near-black in
+    // light mode, near-white in dark mode.
+    out property <brush> primary-fill: dark ? #f9fafb : #0f1115;
+    out property <brush> primary-fill-hover: dark ? #e4e7ec : #43454a;
+    out property <brush> primary-fill-active: dark ? #cfd3d6 : #2a2b2e;
+    out property <brush> secondary-fill: dark ? #353638 : #f5f6f7;
+    out property <brush> secondary-fill-hover: dark ? #43454a : #ebedf0;
+    out property <brush> secondary-fill-active: dark ? #53565a : #e1e4e8;
+
+    out property <brush> danger-fill: dark ? #f25a5a : #ec1313;
+    out property <brush> danger-fill-hover: dark ? #ff7070 : #d40f0f;
+    out property <brush> danger-fill-active: dark ? #e04b4b : #b80c0c;
+    out property <brush> danger-soft-hover: dark ? rgba(242, 90, 90, 0.20) : rgba(236, 19, 19, 0.12);
+
+    // ── Semantic status colors ──────────────────────────────────────────────
+    out property <brush> accent-status: accent;
+    out property <brush> success: dark ? #4ade80 : #22c55e;
+    out property <brush> warning: dark ? #fbbf24 : #f59e0b;
+    out property <brush> danger: dark ? #f25a5a : #ec1313;
+    out property <brush> info: accent;
+    out property <brush> done: dark ? #a78bfa : #7c3aed;
+    out property <brush> idle: dark ? #545557 : #d4d4d4;
+
+    // ── Component-specific helpers ──────────────────────────────────────────
+    out property <brush> switch-thumb: dark ? #adb2b8 : #ffffff;
+    out property <brush> selection: dark ? rgba(122, 170, 255, 0.30) : rgba(65, 118, 230, 0.24);
+    out property <brush> toast-action: dark ? #7aaaff : #7aaaff;
+    out property <brush> kbd-fill: dark ? #353638 : #f5f6f7;
+    out property <brush> scrim-glaze: dark ? rgba(255, 255, 255, 0.08) : rgba(255, 255, 255, 0.72);
+    out property <brush> brand-gradient-start: dark ? #1c2333 : #eef4ff;
+    out property <brush> brand-gradient-end: dark ? #1b1b1c : #ffffff;
+}

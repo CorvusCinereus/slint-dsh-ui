@@ -1,0 +1,177 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+import { DSTag, DSTagTheme } from "../display/DSTag.slint";
+
+export enum DSListItemTheme {
+    /// Full row with an icon tile, title, subtitle and trailing metadata.
+    default,
+    /// Compact menu entry (32px row, 8px radius) for popovers and menus.
+    menu,
+    /// Destructive entry rendered in the danger tone.
+    danger,
+}
+
+/// Interactive list row / menu entry.
+export component DSListItem inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <DSIconName> icon: DSIconName.none;
+    in property <string> badge;
+    in property <string> trailing-text;
+    in property <DSIconName> trailing-icon: DSIconName.none;
+    in property <bool> selected: false;
+    in property <DSListItemTheme> theme: DSListItemTheme.default;
+    in property <bool> enabled: true;
+    out property <bool> has-focus: fs.has-focus;
+    callback clicked();
+
+    property <bool> is-menu: root.theme == DSListItemTheme.menu;
+    property <bool> is-danger: root.theme == DSListItemTheme.danger;
+    property <bool> hovered: ta.has-hover && root.enabled;
+    property <bool> pressed: ta.pressed && root.enabled;
+
+    property <brush> fg:
+        root.is-danger ? DSTheme.danger
+        : root.selected ? DSTheme.label-primary
+        : root.hovered ? DSTheme.label-primary
+        : DSTheme.label-primary;
+
+    property <brush> fg-muted:
+        root.is-danger ? DSTheme.danger.transparentize(0.25)
+        : DSTheme.label-secondary;
+
+    background: root.pressed ? (root.is-danger ? DSTheme.bg-danger-soft : DSTheme.bg-active)
+        : root.selected ? (root.is-danger ? DSTheme.bg-danger-soft : DSTheme.bg-selected)
+        : root.hovered ? (root.is-danger ? DSTheme.bg-danger-soft : DSTheme.bg-hover)
+        : rgba(0, 0, 0, 0);
+
+    border-radius: root.is-menu ? DSTheme.radius-sm : DSTheme.radius-md;
+    border-width: root.has-focus ? 2px : 0px;
+    border-color: DSTheme.focus-ring;
+    opacity: root.enabled ? 1.0 : 0.45;
+
+    animate background { duration: DSTheme.duration-fast; }
+
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            fs.focus();
+            root.clicked();
+        }
+    }
+
+    fs := FocusScope {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+
+        key-pressed(event) => {
+            if (root.enabled && (event.text == "\n" || event.text == " ")) {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: root.is-menu ? 8px : 10px;
+        padding-right: root.is-menu ? 8px : 10px;
+        padding-top: root.is-menu ? 6px : 9px;
+        padding-bottom: root.is-menu ? 6px : 9px;
+        spacing: root.is-menu ? 8px : 10px;
+        cross-axis-alignment: center;
+
+        if root.icon != DSIconName.none && !root.is-menu: Rectangle {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: root.is-danger
+                ? DSTheme.bg-danger-soft
+                : root.selected ? DSTheme.bg-selected-hover : DSTheme.bg-module;
+
+            DSIcon {
+                icon: root.icon;
+                size: 18px;
+                tint: root.is-danger ? DSTheme.danger
+                    : root.selected || root.hovered ? DSTheme.label-primary
+                    : DSTheme.label-secondary;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+
+        if root.icon != DSIconName.none && root.is-menu: DSIcon {
+            icon: root.icon;
+            size: 16px;
+            tint: root.is-danger ? DSTheme.danger : DSTheme.label-secondary;
+        }
+
+        VerticalLayout {
+            spacing: 1px;
+            horizontal-stretch: 1;
+            alignment: center;
+
+            Text {
+                text: root.title;
+                color: root.fg;
+                font-family: DSTheme.font-sans;
+                font-size: root.is-menu ? DSTheme.font-md : DSTheme.font-base;
+                font-weight: root.selected || !root.is-menu ? DSTheme.weight-medium : DSTheme.weight-regular;
+                overflow: elide;
+            }
+
+            if root.subtitle != "" && !root.is-menu: Text {
+                text: root.subtitle;
+                color: root.fg-muted;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-sm;
+                overflow: elide;
+            }
+        }
+
+        if root.badge != "": DSTag {
+            text: root.badge;
+            theme: root.is-danger ? DSTagTheme.danger
+                : root.selected ? DSTagTheme.info
+                : DSTagTheme.neutral;
+        }
+
+        if root.trailing-text != "": Text {
+            text: root.trailing-text;
+            color: DSTheme.label-tertiary;
+            font-family: root.is-menu ? DSTheme.font-mono : DSTheme.font-sans;
+            font-size: DSTheme.font-sm;
+            vertical-alignment: center;
+        }
+
+        if root.trailing-icon != DSIconName.none: DSIcon {
+            icon: root.trailing-icon;
+            size: 15px;
+            tint: root.is-danger ? DSTheme.danger : DSTheme.label-tertiary;
+        }
+    }
+}

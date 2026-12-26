@@ -1,0 +1,2300 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import {
+    DSTheme,
+    DSIcon,
+    DSIconName,
+    DSButton,
+    DSButtonSize,
+    DSButtonTheme,
+    DSIconButton,
+    DSIconButtonSize,
+    DSIconButtonTheme,
+    DSInput,
+    DSInputTheme,
+    DSTextArea,
+    DSCheckbox,
+    DSCheckboxTheme,
+    DSSwitch,
+    DSSwitchTheme,
+    DSSegmentedControl,
+    DSSegmentedControlTheme,
+    DSTabs,
+    DSTabsTheme,
+    DSBreadcrumb,
+    DSSidebarItem,
+    DSSidebarItemTheme,
+    DSTag,
+    DSTagTheme,
+    DSAvatar,
+    DSAvatarTheme,
+    DSStateDot,
+    DSStateDotState,
+    DSKbd,
+    DSKbdTheme,
+    DSProgressBar,
+    DSProgressBarTheme,
+    DSAlert,
+    DSAlertTheme,
+    DSToast,
+    DSToastTheme,
+    DSEmptyState,
+    DSEmptyStateTheme,
+    DSModal,
+    DSModalTheme,
+    DSCard,
+    DSCardTheme,
+    DSListItem,
+    DSListItemTheme,
+    DSCodeBlock,
+    DSCodeBlockTheme,
+    DSMessageBubble,
+    DSMessageBubbleTheme,
+} from "../../index.slint";
+
+// Re-export the theme global so Rust can reach it as `ui.global::<DSTheme>()`.
+export {
+    DSTheme,
+}
+
+// ── Showcase-only helpers ──────────────────────────────────────────────────
+
+component PageHeading inherits VerticalLayout {
+    in property <string> title;
+    in property <string> description;
+
+    spacing: 6px;
+
+    Text {
+        text: root.title;
+        color: DSTheme.label-primary;
+        font-family: DSTheme.font-sans;
+        font-size: 26px;
+        font-weight: DSTheme.weight-semibold;
+    }
+
+    Text {
+        text: root.description;
+        color: DSTheme.label-secondary;
+        font-family: DSTheme.font-sans;
+        font-size: DSTheme.font-base;
+        wrap: word-wrap;
+        max-width: 720px;
+    }
+}
+
+component DemoBlock inherits VerticalLayout {
+    in property <string> title;
+    in property <string> caption;
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        cross-axis-alignment: center;
+
+        Text {
+            text: root.title;
+            color: DSTheme.label-primary;
+            font-family: DSTheme.font-sans;
+            font-size: DSTheme.font-base;
+            font-weight: DSTheme.weight-semibold;
+        }
+
+        if root.caption != "": Text {
+            text: root.caption;
+            color: DSTheme.label-tertiary;
+            font-family: DSTheme.font-sans;
+            font-size: DSTheme.font-sm;
+        }
+    }
+
+    Rectangle {
+        background: DSTheme.bg-card;
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: DSTheme.border-l1;
+
+        VerticalLayout {
+            padding: 18px;
+            spacing: 12px;
+            @children
+        }
+    }
+}
+
+component SurfacePanel inherits Rectangle {
+    in property <length> inset: 12px;
+    in property <length> panel-radius: 16px;
+
+    background: DSTheme.bg-layer-1;
+    border-radius: root.panel-radius;
+    border-width: 1px;
+    border-color: DSTheme.border-l1;
+
+    VerticalLayout {
+        padding: root.inset;
+        spacing: 6px;
+        @children
+    }
+}
+
+component StatCard inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+    in property <string> hint;
+
+    background: DSTheme.bg-card;
+    border-radius: DSTheme.radius-xl;
+    border-width: 1px;
+    border-color: DSTheme.border-l1;
+
+    VerticalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        spacing: 2px;
+
+        Text {
+            text: root.label;
+            color: DSTheme.label-tertiary;
+            font-family: DSTheme.font-sans;
+            font-size: DSTheme.font-sm;
+            font-weight: DSTheme.weight-medium;
+        }
+
+        Text {
+            text: root.value;
+            color: DSTheme.label-primary;
+            font-family: DSTheme.font-sans;
+            font-size: 28px;
+            font-weight: DSTheme.weight-semibold;
+        }
+
+        Text {
+            text: root.hint;
+            color: DSTheme.label-secondary;
+            font-family: DSTheme.font-sans;
+            font-size: DSTheme.font-xs;
+            wrap: word-wrap;
+        }
+    }
+}
+
+component SwitchRow inherits HorizontalLayout {
+    in property <string> label;
+    in-out property <bool> checked <=> sw.checked;
+    in property <DSSwitchTheme> switch-theme: DSSwitchTheme.default;
+    in property <bool> enabled: true;
+
+    spacing: 10px;
+    cross-axis-alignment: center;
+
+    sw := DSSwitch {
+        checked: false;
+        theme: root.switch-theme;
+        enabled: root.enabled;
+        label: root.label;
+    }
+
+    Text {
+        text: root.label;
+        color: root.enabled ? DSTheme.label-primary : DSTheme.label-tertiary;
+        font-family: DSTheme.font-sans;
+        font-size: DSTheme.font-base;
+        vertical-alignment: center;
+    }
+}
+
+// ── Showcase window ────────────────────────────────────────────────────────
+
+export component AppWindow inherits Window {
+    title: "DSH UI — Slint Component Library";
+    preferred-width: 1240px;
+    preferred-height: 840px;
+    min-width: 1000px;
+    min-height: 640px;
+    background: DSTheme.bg-base;
+
+    // Lets `slint-viewer --load-data` (and screenshots) choose the start theme.
+    in property <bool> initial-dark: false;
+
+    property <[string]> section-names: [
+        "Overview",
+        "Buttons",
+        "Inputs",
+        "Navigation",
+        "Display",
+        "Feedback",
+        "Data",
+    ];
+    property <[string]> seg-blurbs: [
+        "Every plugin, including disabled ones.",
+        "Plugins that are currently enabled.",
+        "Plugins you archived or uninstalled.",
+    ];
+    property <[string]> tab-blurbs: [
+        "A timeline of every model call, tool invocation and retry in this session.",
+        "Raw events are preserved for debugging and offline evaluation.",
+        "Defaults for plugins, permissions and model routing.",
+    ];
+
+    in-out property <int> active-page: 0;
+
+    // Sidebar / inputs
+    in-out property <string> search-text;
+    in-out property <string> demo-email: "hello@deepseek.com";
+    in-out property <string> demo-prompt;
+
+    // Selection controls
+    in-out property <bool> check-auto: true;
+    in-out property <bool> check-trace: true;
+    in-out property <bool> switch-compact: false;
+    in-out property <bool> switch-telemetry: true;
+    in-out property <int> seg-track: 0;
+    in-out property <int> seg-pill: 1;
+
+    // Navigation
+    in-out property <int> tabs-main: 0;
+    in-out property <int> tabs-pill: 0;
+    in-out property <int> nav-demo: 1;
+    in-out property <bool> nav-neutral: true;
+
+    // Display / data
+    in-out property <int> list-selected: 1;
+
+    // Buttons
+    in-out property <bool> following: false;
+    in-out property <int> clicks: 0;
+
+    // Feedback
+    in-out property <bool> info-alert-open: true;
+    in-out property <bool> danger-alert-open: true;
+    in-out property <bool> show-info-modal: false;
+    in-out property <bool> show-warning-modal: false;
+    in-out property <bool> show-toast: false;
+    in-out property <string> toast-text: "Settings saved";
+    in-out property <DSToastTheme> toast-theme: DSToastTheme.success;
+    in-out property <string> toast-action-label: "Undo";
+    in-out property <bool> toast-closable: true;
+
+    // Background job demo
+    in-out property <float> job-progress: 0.38;
+    in-out property <bool> job-running: false;
+
+    init => {
+        DSTheme.dark = root.initial-dark;
+    }
+
+    // `slint-viewer --load-data` applies JSON after `init`, so react to it too.
+    changed initial-dark => {
+        DSTheme.dark = self.initial-dark;
+    }
+
+    Timer {
+        interval: 180ms;
+        running: root.job-running;
+        triggered => {
+            root.job-progress = min(1.0, root.job-progress + 0.012);
+            if root.job-progress >= 1.0 {
+                root.job-running = false;
+                root.toast-text = "Workspace indexed";
+                root.toast-theme = DSToastTheme.success;
+                root.toast-action-label = "";
+                root.toast-closable = true;
+                root.show-toast = true;
+            }
+        }
+    }
+
+    Timer {
+        interval: 3400ms;
+        running: root.show-toast;
+        triggered => {
+            root.show-toast = false;
+        }
+    }
+
+    HorizontalLayout {
+        // ── Sidebar ────────────────────────────────────────────────────────
+        Rectangle {
+            width: 240px;
+            background: DSTheme.bg-sidebar;
+
+            VerticalLayout {
+                width: 100%;
+                height: 100%;
+                padding-left: 14px;
+                padding-right: 14px;
+                padding-top: 16px;
+                padding-bottom: 14px;
+                spacing: 8px;
+
+                // Brand
+                HorizontalLayout {
+                    spacing: 10px;
+                    cross-axis-alignment: center;
+                    padding-bottom: 4px;
+
+                    Rectangle {
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 10px;
+                        background: DSTheme.primary-fill;
+
+                        DSIcon {
+                            icon: DSIconName.sparkles;
+                            size: 18px;
+                            tint: DSTheme.label-on-primary;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                        }
+                    }
+
+                    VerticalLayout {
+                        spacing: 0px;
+                        horizontal-stretch: 1;
+
+                        Text {
+                            text: "DSH UI";
+                            color: DSTheme.label-primary;
+                            font-family: DSTheme.font-sans;
+                            font-size: 16px;
+                            font-weight: DSTheme.weight-semibold;
+                        }
+
+                        Text {
+                            text: "Slint component library";
+                            color: DSTheme.label-tertiary;
+                            font-family: DSTheme.font-sans;
+                            font-size: DSTheme.font-xs;
+                        }
+                    }
+
+                    DSTag {
+                        text: "v0.1";
+                        theme: DSTagTheme.outline;
+                    }
+                }
+
+                DSInput {
+                    placeholder: "Search components";
+                    leading-icon: DSIconName.search;
+                    trailing-icon: DSIconName.command;
+                    text <=> root.search-text;
+                }
+
+                Rectangle {
+                    height: 4px;
+                }
+
+                Text {
+                    text: "LIBRARY";
+                    color: DSTheme.label-caption;
+                    font-family: DSTheme.font-sans;
+                    font-size: DSTheme.font-xs;
+                    font-weight: DSTheme.weight-semibold;
+                }
+
+                DSSidebarItem {
+                    text: "Overview";
+                    icon: DSIconName.layers;
+                    selected: root.active-page == 0;
+                    clicked => { root.active-page = 0; }
+                }
+
+                DSSidebarItem {
+                    text: "Buttons";
+                    icon: DSIconName.sparkles;
+                    selected: root.active-page == 1;
+                    clicked => { root.active-page = 1; }
+                }
+
+                DSSidebarItem {
+                    text: "Inputs";
+                    icon: DSIconName.settings;
+                    selected: root.active-page == 2;
+                    clicked => { root.active-page = 2; }
+                }
+
+                DSSidebarItem {
+                    text: "Navigation";
+                    icon: DSIconName.menu;
+                    selected: root.active-page == 3;
+                    clicked => { root.active-page = 3; }
+                }
+
+                DSSidebarItem {
+                    text: "Display";
+                    icon: DSIconName.palette;
+                    selected: root.active-page == 4;
+                    clicked => { root.active-page = 4; }
+                }
+
+                DSSidebarItem {
+                    text: "Feedback";
+                    icon: DSIconName.message;
+                    badge: "New";
+                    selected: root.active-page == 5;
+                    clicked => { root.active-page = 5; }
+                }
+
+                DSSidebarItem {
+                    text: "Data";
+                    icon: DSIconName.folder;
+                    selected: root.active-page == 6;
+                    clicked => { root.active-page = 6; }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                }
+
+                // Global theme switch card
+                Rectangle {
+                    background: DSTheme.bg-card;
+                    border-radius: DSTheme.radius-lg;
+                    border-width: 1px;
+                    border-color: DSTheme.border-l1;
+
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            cross-axis-alignment: center;
+
+                            DSIcon {
+                                icon: DSTheme.dark ? DSIconName.moon : DSIconName.sun;
+                                size: 16px;
+                                tint: DSTheme.label-secondary;
+                            }
+
+                            VerticalLayout {
+                                spacing: 0px;
+                                horizontal-stretch: 1;
+
+                                Text {
+                                    text: "Appearance";
+                                    color: DSTheme.label-primary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: DSTheme.font-md;
+                                    font-weight: DSTheme.weight-medium;
+                                }
+
+                                Text {
+                                    text: DSTheme.dark ? "Dark theme" : "Light theme";
+                                    color: DSTheme.label-tertiary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: DSTheme.font-xs;
+                                }
+                            }
+
+                            DSSwitch {
+                                checked <=> DSTheme.dark;
+                                label: "Toggle dark theme";
+                            }
+                        }
+
+                        Text {
+                            text: "One global boolean — DSTheme.dark — repaints every component.";
+                            color: DSTheme.label-tertiary;
+                            font-family: DSTheme.font-sans;
+                            font-size: DSTheme.font-xs;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    cross-axis-alignment: center;
+                    padding-top: 2px;
+
+                    DSIcon {
+                        icon: DSIconName.layers;
+                        size: 12px;
+                        tint: DSTheme.label-caption;
+                    }
+
+                    Text {
+                        text: "24 components · 37 icons · Slint 1.19";
+                        color: DSTheme.label-caption;
+                        font-family: DSTheme.font-sans;
+                        font-size: DSTheme.font-xs;
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: 1px;
+            background: DSTheme.border-l1;
+        }
+
+        // ── Main column ────────────────────────────────────────────────────
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 0;
+
+            // Top bar
+            Rectangle {
+                height: 60px;
+                background: DSTheme.bg-base;
+
+                HorizontalLayout {
+                    width: 100%;
+                    height: 100%;
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    spacing: 10px;
+                    cross-axis-alignment: center;
+
+                    DSBreadcrumb {
+                        items: ["Library", root.section-names[root.active-page]];
+                        item-clicked(idx) => {
+                            if idx == 0 {
+                                root.active-page = 0;
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+
+                    DSStateDot {
+                        state: root.job-running ? DSStateDotState.ongoing
+                            : root.job-progress >= 1.0 ? DSStateDotState.success
+                            : DSStateDotState.idle;
+                        label: root.job-running ? "Indexing"
+                            : root.job-progress >= 1.0 ? "Index ready"
+                            : "Standby";
+                    }
+
+                    Rectangle {
+                        width: 1px;
+                        height: 18px;
+                        background: DSTheme.border-l2;
+                    }
+
+                    DSTag {
+                        text: DSTheme.dark ? "Dark" : "Light";
+                        theme: DSTheme.dark ? DSTagTheme.info : DSTagTheme.neutral;
+                        show-dot: true;
+                    }
+
+                    DSIconButton {
+                        icon: DSTheme.dark ? DSIconName.sun : DSIconName.moon;
+                        label: "Toggle light or dark theme";
+                        theme: DSIconButtonTheme.outline;
+                        clicked => { DSTheme.dark = !DSTheme.dark; }
+                    }
+
+                    DSAvatar {
+                        initials: "DS";
+                        theme: DSAvatarTheme.accent;
+                        avatar-size: 30px;
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: DSTheme.border-l1;
+            }
+
+            // Scrollable gallery
+            Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+
+                fl := Flickable {
+                    x: 0;
+                    y: 0;
+                    width: 100%;
+                    height: 100%;
+                    content-width: self.width;
+                    content-height: content.preferred-height;
+
+                    content := VerticalLayout {
+                        width: fl.width;
+                        padding-left: 28px;
+                        padding-right: 28px;
+                        padding-top: 24px;
+                        padding-bottom: 40px;
+                        spacing: 20px;
+
+                        // ── Page 0: Overview ─────────────────────────────────
+                        if root.active-page == 0: PageHeading {
+                            title: "Overview";
+                            description: "A calm, precise component system inspired by DeepSeek Harness: monochrome primary actions, DeepSeek blue accents, capsule controls and soft rounded surfaces — all driven by one token global.";
+                        }
+
+                        if root.active-page == 0: Rectangle {
+                            background: DSTheme.bg-accent-soft;
+                            border-radius: 24px;
+                            border-width: 1px;
+                            border-color: DSTheme.accent.transparentize(0.75);
+
+                            HorizontalLayout {
+                                padding: 24px;
+                                spacing: 24px;
+                                cross-axis-alignment: center;
+
+                                VerticalLayout {
+                                    spacing: 12px;
+                                    horizontal-stretch: 1;
+
+                                    HorizontalLayout {
+                                        alignment: start;
+
+                                        DSTag {
+                                            text: "DeepSeek Harness aesthetic · Slint 1.19";
+                                            theme: DSTagTheme.info;
+                                            show-dot: true;
+                                        }
+                                    }
+
+                                    Text {
+                                        text: "A design system you can flip in one line.";
+                                        color: DSTheme.label-primary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: 28px;
+                                        font-weight: DSTheme.weight-semibold;
+                                        wrap: word-wrap;
+                                    }
+
+                                    Text {
+                                        text: "Every component reads semantic tokens from DSTheme. Toggle DSTheme.dark and buttons, inputs, dialogs, code blocks and chat bubbles all repaint together.";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-base;
+                                        wrap: word-wrap;
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: start;
+                                        spacing: 8px;
+                                        cross-axis-alignment: center;
+                                        padding-top: 4px;
+
+                                        DSButton {
+                                            text: "Explore components";
+                                            icon: DSIconName.sparkles;
+                                            clicked => { root.active-page = 1; }
+                                        }
+
+                                        DSButton {
+                                            text: DSTheme.dark ? "Switch to light" : "Switch to dark";
+                                            icon: DSTheme.dark ? DSIconName.sun : DSIconName.moon;
+                                            theme: DSButtonTheme.secondary;
+                                            clicked => { DSTheme.dark = !DSTheme.dark; }
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 250px;
+                                    background: DSTheme.bg-layer-1;
+                                    border-radius: 16px;
+                                    border-width: 1px;
+                                    border-color: DSTheme.border-l2;
+
+                                    VerticalLayout {
+                                        padding: 12px;
+                                        spacing: 8px;
+
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            cross-axis-alignment: center;
+
+                                            Rectangle {
+                                                width: 8px;
+                                                height: 8px;
+                                                border-radius: 4px;
+                                                background: DSTheme.success;
+                                            }
+
+                                            Text {
+                                                text: "slint-dsh-ui / preview";
+                                                color: DSTheme.label-tertiary;
+                                                font-family: DSTheme.font-mono;
+                                                font-size: DSTheme.font-xs;
+                                                horizontal-stretch: 1;
+                                                vertical-alignment: center;
+                                            }
+
+                                            DSKbd {
+                                                text: "⌘K";
+                                            }
+                                        }
+
+                                        DSMessageBubble {
+                                            sender: "You";
+                                            theme: DSMessageBubbleTheme.user;
+                                            text: "Make it feel like DeepSeek Harness.";
+                                        }
+
+                                        DSMessageBubble {
+                                            sender: "Assistant";
+                                            text: "Done — DSTheme.dark now drives every token.";
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.active-page == 0: HorizontalLayout {
+                            spacing: 12px;
+
+                            StatCard {
+                                horizontal-stretch: 1;
+                                value: "24";
+                                label: "Components";
+                                hint: "buttons, inputs, navigation, display, feedback, data";
+                            }
+
+                            StatCard {
+                                horizontal-stretch: 1;
+                                value: "37";
+                                label: "Vector icons";
+                                hint: "monochrome line icons painted through colorize";
+                            }
+
+                            StatCard {
+                                horizontal-stretch: 1;
+                                value: "22";
+                                label: "Style enums";
+                                hint: "one theme enum per component family";
+                            }
+
+                            StatCard {
+                                horizontal-stretch: 1;
+                                value: "1";
+                                label: "Global switch";
+                                hint: "DSTheme.dark flips the whole library";
+                            }
+                        }
+
+                        if root.active-page == 0: HorizontalLayout {
+                            spacing: 12px;
+
+                            DSCard {
+                                horizontal-stretch: 1;
+                                title: "Background job";
+                                subtitle: "Interactive progress, state dot and notifications";
+
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    cross-axis-alignment: center;
+
+                                    DSStateDot {
+                                        state: root.job-running ? DSStateDotState.ongoing
+                                            : root.job-progress >= 1.0 ? DSStateDotState.success
+                                            : DSStateDotState.idle;
+                                        label: root.job-running ? "Indexing workspace…"
+                                            : root.job-progress >= 1.0 ? "Index up to date"
+                                            : "Job is idle";
+                                    }
+
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                    }
+
+                                    Text {
+                                        text: (root.job-progress * 100).round() + "%";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-mono;
+                                        font-size: DSTheme.font-sm;
+                                    }
+                                }
+
+                                DSProgressBar {
+                                    value: root.job-progress;
+                                    theme: root.job-running ? DSProgressBarTheme.accent
+                                        : root.job-progress >= 1.0 ? DSProgressBarTheme.success
+                                        : DSProgressBarTheme.neutral;
+                                }
+
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    cross-axis-alignment: center;
+
+                                    DSButton {
+                                        text: root.job-running ? "Running…"
+                                            : root.job-progress >= 1.0 ? "Run again"
+                                            : "Start job";
+                                        icon: DSIconName.refresh;
+                                        size: DSButtonSize.sm;
+                                        enabled: !root.job-running;
+                                        clicked => {
+                                            if root.job-progress >= 1.0 {
+                                                root.job-progress = 0.0;
+                                            }
+                                            root.job-running = true;
+                                        }
+                                    }
+
+                                    DSButton {
+                                        text: "Reset";
+                                        size: DSButtonSize.sm;
+                                        theme: DSButtonTheme.secondary;
+                                        enabled: root.job-progress > 0.0 || root.job-running;
+                                        clicked => {
+                                            root.job-running = false;
+                                            root.job-progress = 0.0;
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    text: "Finishing shows a success toast.";
+                                    color: DSTheme.label-tertiary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: DSTheme.font-xs;
+                                }
+                            }
+
+                            DSCard {
+                                horizontal-stretch: 1;
+                                title: "Semantic tones";
+                                subtitle: "Status colors stay legible in both themes";
+
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 6px;
+                                    cross-axis-alignment: center;
+
+                                    DSTag {
+                                        text: "Neutral";
+                                        theme: DSTagTheme.neutral;
+                                    }
+
+                                    DSTag {
+                                        text: "Success";
+                                        theme: DSTagTheme.success;
+                                        show-dot: true;
+                                    }
+
+                                    DSTag {
+                                        text: "Info";
+                                        theme: DSTagTheme.info;
+                                        show-dot: true;
+                                    }
+
+                                    DSTag {
+                                        text: "Warning";
+                                        theme: DSTagTheme.warning;
+                                        show-dot: true;
+                                    }
+
+                                    DSTag {
+                                        text: "Danger";
+                                        theme: DSTagTheme.danger;
+                                        show-dot: true;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 16px;
+                                    cross-axis-alignment: center;
+
+                                    DSStateDot {
+                                        state: DSStateDotState.idle;
+                                        label: "Idle";
+                                    }
+
+                                    DSStateDot {
+                                        state: DSStateDotState.ongoing;
+                                        label: "Thinking";
+                                    }
+
+                                    DSStateDot {
+                                        state: DSStateDotState.success;
+                                        label: "Done";
+                                    }
+
+                                    DSStateDot {
+                                        state: DSStateDotState.warning;
+                                        label: "Review";
+                                    }
+
+                                    DSStateDot {
+                                        state: DSStateDotState.error;
+                                        label: "Failed";
+                                    }
+                                }
+
+                                Text {
+                                    text: "\"Typography is calm and compact: 14px body, 13px controls, 11px captions, and a monospace stack for code.\"";
+                                    color: DSTheme.label-secondary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: DSTheme.font-md;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        // ── Page 1: Buttons ──────────────────────────────────
+                        if root.active-page == 1: PageHeading {
+                            title: "Buttons";
+                            description: "DSButton and DSIconButton cover actions from primary confirmation to quiet toolbar controls. Each visual style is picked per instance through the theme property.";
+                        }
+
+                        if root.active-page == 1: DemoBlock {
+                            title: "DSButton";
+                            caption: "DSButtonTheme.primary · accent · secondary · outline · ghost · danger";
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+
+                                DSButton {
+                                    text: "Primary";
+                                    icon: DSIconName.sparkles;
+                                }
+
+                                DSButton {
+                                    text: "Accent";
+                                    theme: DSButtonTheme.accent;
+                                    icon: DSIconName.download;
+                                }
+
+                                DSButton {
+                                    text: "Secondary";
+                                    theme: DSButtonTheme.secondary;
+                                    icon: DSIconName.copy;
+                                }
+
+                                DSButton {
+                                    text: "Outline";
+                                    theme: DSButtonTheme.outline;
+                                    icon: DSIconName.plus;
+                                }
+
+                                DSButton {
+                                    text: "Ghost";
+                                    theme: DSButtonTheme.ghost;
+                                    icon: DSIconName.settings;
+                                }
+
+                                DSButton {
+                                    text: "Danger";
+                                    theme: DSButtonTheme.danger;
+                                    icon: DSIconName.trash;
+                                }
+                            }
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+
+                                DSButton {
+                                    text: "Default size";
+                                }
+
+                                DSButton {
+                                    text: "Small size";
+                                    size: DSButtonSize.sm;
+                                    theme: DSButtonTheme.secondary;
+                                }
+
+                                DSButton {
+                                    text: "Disabled";
+                                    icon: DSIconName.settings;
+                                    enabled: false;
+                                }
+
+                                DSButton {
+                                    text: root.following ? "Following" : "Follow";
+                                    icon: root.following ? DSIconName.check : DSIconName.plus;
+                                    theme: root.following ? DSButtonTheme.secondary : DSButtonTheme.primary;
+                                    clicked => { root.following = !root.following; }
+                                }
+
+                                DSButton {
+                                    text: "Open docs";
+                                    trailing-icon: DSIconName.arrow-right;
+                                    theme: DSButtonTheme.outline;
+                                }
+                            }
+
+                            Rectangle {
+                                height: 1px;
+                                background: DSTheme.border-l1;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+
+                                Text {
+                                    text: "Clicks: " + root.clicks;
+                                    color: DSTheme.label-secondary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: DSTheme.font-md;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                }
+
+                                DSButton {
+                                    text: "Tap to count";
+                                    icon: DSIconName.plus;
+                                    size: DSButtonSize.sm;
+                                    theme: DSButtonTheme.accent;
+                                    clicked => { root.clicks = root.clicks + 1; }
+                                }
+
+                                DSButton {
+                                    text: "Reset";
+                                    size: DSButtonSize.sm;
+                                    theme: DSButtonTheme.ghost;
+                                    enabled: root.clicks > 0;
+                                    clicked => { root.clicks = 0; }
+                                }
+                            }
+                        }
+
+                        if root.active-page == 1: DemoBlock {
+                            title: "DSIconButton";
+                            caption: "DSIconButtonTheme.ghost · outline · primary · danger · selected · show-dot";
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+
+                                DSIconButton {
+                                    icon: DSIconName.settings;
+                                    label: "Settings";
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.sun;
+                                    label: "Light mode";
+                                    theme: DSIconButtonTheme.outline;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.plus;
+                                    label: "New item";
+                                    theme: DSIconButtonTheme.primary;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.trash;
+                                    label: "Delete";
+                                    theme: DSIconButtonTheme.danger;
+                                }
+
+                                Rectangle {
+                                    width: 1px;
+                                    height: 20px;
+                                    background: DSTheme.border-l2;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.more;
+                                    label: "More actions";
+                                    show-dot: true;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.palette;
+                                    label: "Theme studio";
+                                    selected: true;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.search;
+                                    label: "Search";
+                                    size: DSIconButtonSize.sm;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.paperclip;
+                                    label: "Attach";
+                                    size: DSIconButtonSize.sm;
+                                    theme: DSIconButtonTheme.outline;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.send;
+                                    label: "Send";
+                                    size: DSIconButtonSize.sm;
+                                    theme: DSIconButtonTheme.primary;
+                                }
+
+                                DSIconButton {
+                                    icon: DSIconName.refresh;
+                                    label: "Disabled";
+                                    enabled: false;
+                                }
+                            }
+
+                            Text {
+                                text: "Icon buttons are 36px or 28px squares with rounded 12px / 8px corners. Tab to any button to see the accent focus ring; Space and Enter activate it.";
+                                color: DSTheme.label-tertiary;
+                                font-family: DSTheme.font-sans;
+                                font-size: DSTheme.font-sm;
+                                wrap: word-wrap;
+                            }
+                        }
+
+                        // ── Page 2: Inputs ───────────────────────────────────
+                        if root.active-page == 2: PageHeading {
+                            title: "Inputs";
+                            description: "Text fields, text areas, checkboxes and switches. All controls support hover, focus, disabled and read-only states, and bind two-way through in-out text properties.";
+                        }
+
+                        if root.active-page == 2: DemoBlock {
+                            title: "Text fields";
+                            caption: "DSInputTheme.outline / filled · DSTextArea";
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                cross-axis-alignment: center;
+
+                                DSInput {
+                                    horizontal-stretch: 1;
+                                    placeholder: "Search plugins…";
+                                    leading-icon: DSIconName.search;
+                                    trailing-icon: DSIconName.command;
+                                    text <=> root.search-text;
+                                }
+
+                                DSInput {
+                                    horizontal-stretch: 1;
+                                    theme: DSInputTheme.filled;
+                                    leading-icon: DSIconName.message;
+                                    text <=> root.demo-email;
+                                }
+
+                                DSInput {
+                                    width: 172px;
+                                    placeholder: "Disabled field";
+                                    leading-icon: DSIconName.eye;
+                                    enabled: false;
+                                }
+                            }
+
+                            DSTextArea {
+                                height: 92px;
+                                placeholder: "Describe the change you want to make…";
+                                text <=> root.demo-prompt;
+                            }
+
+                            Text {
+                                text: "Both fields are live: type into them, tab between them, or press Enter in the search box.";
+                                color: DSTheme.label-tertiary;
+                                font-family: DSTheme.font-sans;
+                                font-size: DSTheme.font-sm;
+                                wrap: word-wrap;
+                            }
+                        }
+
+                        if root.active-page == 2: DemoBlock {
+                            title: "Selection controls";
+                            caption: "DSCheckboxTheme.default / accent · DSSwitchTheme.default / accent";
+
+                            HorizontalLayout {
+                                spacing: 28px;
+                                cross-axis-alignment: start;
+
+                                VerticalLayout {
+                                    spacing: 10px;
+                                    horizontal-stretch: 1;
+
+                                    DSCheckbox {
+                                        text: "Auto-apply safe tool calls";
+                                        checked <=> root.check-auto;
+                                    }
+
+                                    DSCheckbox {
+                                        text: "Record detailed trace events";
+                                        theme: DSCheckboxTheme.accent;
+                                        checked <=> root.check-trace;
+                                    }
+
+                                    DSCheckbox {
+                                        text: "Partially selected group";
+                                        indeterminate: true;
+                                    }
+
+                                    DSCheckbox {
+                                        text: "Disabled option";
+                                        checked: true;
+                                        enabled: false;
+                                    }
+
+                                    DSCheckbox {
+                                        text: "Accent, unchecked";
+                                        theme: DSCheckboxTheme.accent;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    spacing: 12px;
+                                    horizontal-stretch: 1;
+
+                                    SwitchRow {
+                                        label: "Compact sidebar";
+                                        checked <=> root.switch-compact;
+                                    }
+
+                                    SwitchRow {
+                                        label: "Share anonymous telemetry";
+                                        checked <=> root.switch-telemetry;
+                                        switch-theme: DSSwitchTheme.accent;
+                                    }
+
+                                    SwitchRow {
+                                        label: "Disabled switch";
+                                        checked: true;
+                                        enabled: false;
+                                    }
+
+                                    SwitchRow {
+                                        label: "Accent switch (off)";
+                                        switch-theme: DSSwitchTheme.accent;
+                                    }
+
+                                    Text {
+                                        text: "Switches are 36×20px capsules with a 16px thumb that slides over 120ms. Checked switches use the monochrome primary fill, or accent blue when themed.";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-sm;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.active-page == 2: DemoBlock {
+                            title: "Segmented control";
+                            caption: "DSSegmentedControlTheme.track / pill";
+
+                            DSSegmentedControl {
+                                width: 380px;
+                                items: ["All", "Active", "Archived"];
+                                current <=> root.seg-track;
+                            }
+
+                            DSSegmentedControl {
+                                width: 320px;
+                                items: ["Day", "Week", "Month"];
+                                theme: DSSegmentedControlTheme.pill;
+                                current <=> root.seg-pill;
+                            }
+
+                            Text {
+                                text: "Showing: " + root.seg-blurbs[root.seg-track];
+                                color: DSTheme.label-tertiary;
+                                font-family: DSTheme.font-sans;
+                                font-size: DSTheme.font-sm;
+                            }
+                        }
+
+                        // ── Page 3: Navigation ──────────────────────────────
+                        if root.active-page == 3: PageHeading {
+                            title: "Navigation";
+                            description: "Tabs, segmented switchers, breadcrumbs and sidebar rows. Underline tabs follow the DeepSeek Harness trajectory view; pill tabs and compact menu rows cover secondary navigation.";
+                        }
+
+                        if root.active-page == 3: DemoBlock {
+                            title: "Tabs";
+                            caption: "DSTabsTheme.underline / pill";
+
+                            DSTabs {
+                                items: ["Overview", "Trajectories", "Settings"];
+                                current <=> root.tabs-main;
+                            }
+
+                            Text {
+                                text: root.tab-blurbs[root.tabs-main];
+                                color: DSTheme.label-secondary;
+                                font-family: DSTheme.font-sans;
+                                font-size: DSTheme.font-base;
+                                wrap: word-wrap;
+                            }
+
+                            DSTabs {
+                                width: 360px;
+                                items: ["Plugins", "Marketplace", "Installed"];
+                                theme: DSTabsTheme.pill;
+                                current <=> root.tabs-pill;
+                            }
+                        }
+
+                        if root.active-page == 3: DemoBlock {
+                            title: "Breadcrumb & sidebar items";
+                            caption: "DSBreadcrumb · DSSidebarItemTheme.accent / neutral";
+
+                            DSBreadcrumb {
+                                items: ["Workspace", "Plugins", "deepseek-harness"];
+                            }
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                cross-axis-alignment: stretch;
+
+                                SurfacePanel {
+                                    horizontal-stretch: 1;
+                                    inset: 6px;
+
+                                    DSSidebarItem {
+                                        text: "New chat";
+                                        icon: DSIconName.plus;
+                                        selected: root.nav-demo == 0;
+                                        clicked => { root.nav-demo = 0; }
+                                    }
+
+                                    DSSidebarItem {
+                                        text: "Trajectories";
+                                        icon: DSIconName.layers;
+                                        badge: "12";
+                                        selected: root.nav-demo == 1;
+                                        clicked => { root.nav-demo = 1; }
+                                    }
+
+                                    DSSidebarItem {
+                                        text: "Plugins";
+                                        icon: DSIconName.folder;
+                                        selected: root.nav-demo == 2;
+                                        clicked => { root.nav-demo = 2; }
+                                    }
+
+                                    DSSidebarItem {
+                                        text: "Settings";
+                                        icon: DSIconName.settings;
+                                        selected: root.nav-demo == 4;
+                                        clicked => { root.nav-demo = 4; }
+                                    }
+
+                                    Text {
+                                        text: "Accent selection: tinted blue row with accent icon.";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-xs;
+                                        wrap: word-wrap;
+                                    }
+                                }
+
+                                SurfacePanel {
+                                    horizontal-stretch: 1;
+                                    inset: 6px;
+
+                                    DSSidebarItem {
+                                        text: "Usage";
+                                        icon: DSIconName.refresh;
+                                        theme: DSSidebarItemTheme.neutral;
+                                        selected: root.nav-neutral;
+                                        clicked => { root.nav-neutral = !root.nav-neutral; }
+                                    }
+
+                                    Rectangle {
+                                        height: 1px;
+                                        background: DSTheme.border-l1;
+                                    }
+
+                                    DSListItem {
+                                        title: "Copy link";
+                                        icon: DSIconName.copy;
+                                        trailing-text: "⌘C";
+                                        theme: DSListItemTheme.menu;
+                                    }
+
+                                    DSListItem {
+                                        title: "Export trace";
+                                        icon: DSIconName.download;
+                                        trailing-icon: DSIconName.chevron-right;
+                                        theme: DSListItemTheme.menu;
+                                    }
+
+                                    DSListItem {
+                                        title: "Delete workspace";
+                                        icon: DSIconName.trash;
+                                        theme: DSListItemTheme.danger;
+                                        clicked => { root.show-warning-modal = true; }
+                                    }
+
+                                    Text {
+                                        text: "Top row: neutral selected sidebar item (click to toggle). Below: compact menu rows.";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-xs;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+
+                        // ── Page 4: Display ─────────────────────────────────
+                        if root.active-page == 4: PageHeading {
+                            title: "Display";
+                            description: "Small, focused elements that carry status and metadata: capsule tags, avatars, state dots, keyboard hints and progress bars.";
+                        }
+
+                        if root.active-page == 4: DemoBlock {
+                            title: "Tags";
+                            caption: "DSTagTheme.neutral · outline · solid · quiet · success · info · warning · danger";
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+
+                                DSTag {
+                                    text: "Neutral";
+                                    theme: DSTagTheme.neutral;
+                                }
+
+                                DSTag {
+                                    text: "Outline";
+                                    theme: DSTagTheme.outline;
+                                }
+
+                                DSTag {
+                                    text: "Solid";
+                                    theme: DSTagTheme.solid;
+                                }
+
+                                DSTag {
+                                    text: "Quiet";
+                                    theme: DSTagTheme.quiet;
+                                }
+                            }
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+
+                                DSTag {
+                                    text: "Success";
+                                    theme: DSTagTheme.success;
+                                    show-dot: true;
+                                }
+
+                                DSTag {
+                                    text: "Info";
+                                    theme: DSTagTheme.info;
+                                    show-dot: true;
+                                }
+
+                                DSTag {
+                                    text: "Warning";
+                                    theme: DSTagTheme.warning;
+                                    show-dot: true;
+                                }
+
+                                DSTag {
+                                    text: "Danger";
+                                    theme: DSTagTheme.danger;
+                                    show-dot: true;
+                                }
+                            }
+                        }
+
+                        if root.active-page == 4: DemoBlock {
+                            title: "Avatars & keyboard keys";
+                            caption: "DSAvatarTheme · DSKbdTheme.outlined / filled";
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 10px;
+                                cross-axis-alignment: center;
+
+                                DSAvatar {
+                                    initials: "DS";
+                                    avatar-size: 28px;
+                                }
+
+                                DSAvatar {
+                                    initials: "DS";
+                                    theme: DSAvatarTheme.accent;
+                                    avatar-size: 34px;
+                                }
+
+                                DSAvatar {
+                                    initials: "DS";
+                                    theme: DSAvatarTheme.success;
+                                    avatar-size: 38px;
+                                }
+
+                                DSAvatar {
+                                    initials: "DS";
+                                    theme: DSAvatarTheme.warning;
+                                    avatar-size: 42px;
+                                }
+
+                                DSAvatar {
+                                    initials: "DS";
+                                    theme: DSAvatarTheme.violet;
+                                    avatar-size: 46px;
+                                }
+
+                                Rectangle {
+                                    width: 1px;
+                                    height: 24px;
+                                    background: DSTheme.border-l2;
+                                }
+
+                                DSKbd {
+                                    text: "⌘";
+                                }
+
+                                DSKbd {
+                                    text: "K";
+                                }
+
+                                DSKbd {
+                                    text: "Ctrl";
+                                    theme: DSKbdTheme.filled;
+                                }
+
+                                DSKbd {
+                                    text: "Shift";
+                                }
+
+                                DSKbd {
+                                    text: "Enter";
+                                    theme: DSKbdTheme.filled;
+                                }
+
+                                Text {
+                                    text: "Press ⌘ K to search";
+                                    color: DSTheme.label-tertiary;
+                                    font-family: DSTheme.font-sans;
+                                    font-size: DSTheme.font-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        if root.active-page == 4: DemoBlock {
+                            title: "State dots";
+                            caption: "DSStateDotState.idle · ongoing · success · warning · error";
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 22px;
+                                cross-axis-alignment: center;
+
+                                DSStateDot {
+                                    state: DSStateDotState.idle;
+                                    label: "Idle";
+                                }
+
+                                DSStateDot {
+                                    state: DSStateDotState.ongoing;
+                                    label: "Thinking";
+                                }
+
+                                DSStateDot {
+                                    state: DSStateDotState.success;
+                                    label: "Done";
+                                }
+
+                                DSStateDot {
+                                    state: DSStateDotState.warning;
+                                    label: "Needs review";
+                                }
+
+                                DSStateDot {
+                                    state: DSStateDotState.error;
+                                    label: "Failed";
+                                }
+                            }
+                        }
+
+                        if root.active-page == 4: DemoBlock {
+                            title: "Progress bars";
+                            caption: "DSProgressBarTheme.accent · success · warning · danger · neutral";
+
+                            VerticalLayout {
+                                spacing: 12px;
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    cross-axis-alignment: center;
+
+                                    Text {
+                                        text: "accent";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-sm;
+                                        width: 64px;
+                                    }
+
+                                    DSProgressBar {
+                                        horizontal-stretch: 1;
+                                        value: 0.68;
+                                    }
+
+                                    Text {
+                                        text: "68%";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-mono;
+                                        font-size: DSTheme.font-sm;
+                                        width: 40px;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    cross-axis-alignment: center;
+
+                                    Text {
+                                        text: "success";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-sm;
+                                        width: 64px;
+                                    }
+
+                                    DSProgressBar {
+                                        horizontal-stretch: 1;
+                                        theme: DSProgressBarTheme.success;
+                                        value: 0.92;
+                                    }
+
+                                    Text {
+                                        text: "92%";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-mono;
+                                        font-size: DSTheme.font-sm;
+                                        width: 40px;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    cross-axis-alignment: center;
+
+                                    Text {
+                                        text: "warning";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-sm;
+                                        width: 64px;
+                                    }
+
+                                    DSProgressBar {
+                                        horizontal-stretch: 1;
+                                        theme: DSProgressBarTheme.warning;
+                                        value: 0.48;
+                                    }
+
+                                    Text {
+                                        text: "48%";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-mono;
+                                        font-size: DSTheme.font-sm;
+                                        width: 40px;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    cross-axis-alignment: center;
+
+                                    Text {
+                                        text: "danger";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-sm;
+                                        width: 64px;
+                                    }
+
+                                    DSProgressBar {
+                                        horizontal-stretch: 1;
+                                        theme: DSProgressBarTheme.danger;
+                                        value: 0.24;
+                                    }
+
+                                    Text {
+                                        text: "24%";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-mono;
+                                        font-size: DSTheme.font-sm;
+                                        width: 40px;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    cross-axis-alignment: center;
+
+                                    Text {
+                                        text: "neutral";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-sm;
+                                        width: 64px;
+                                    }
+
+                                    DSProgressBar {
+                                        horizontal-stretch: 1;
+                                        theme: DSProgressBarTheme.neutral;
+                                        value: 0.12;
+                                    }
+
+                                    Text {
+                                        text: "12%";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-mono;
+                                        font-size: DSTheme.font-sm;
+                                        width: 40px;
+                                    }
+                                }
+                            }
+                        }
+
+                        // ── Page 5: Feedback ────────────────────────────────
+                        if root.active-page == 5: PageHeading {
+                            title: "Feedback";
+                            description: "Inline alerts, floating toasts, modal dialogs and empty states. Alerts grow with their content; modals are full-area overlays; toasts stay dark in both themes.";
+                        }
+
+                        if root.active-page == 5: DemoBlock {
+                            title: "Alerts";
+                            caption: "DSAlertTheme.info · success · warning · danger";
+
+                            if root.info-alert-open: DSAlert {
+                                title: "Heads up";
+                                text: "DSAlert grows with its content and supports an optional title, icon and close action.";
+                                theme: DSAlertTheme.info;
+                                closable: true;
+                                closed => { root.info-alert-open = false; }
+                            }
+
+                            DSAlert {
+                                text: "Changes saved to workspace.";
+                                theme: DSAlertTheme.success;
+                            }
+
+                            DSAlert {
+                                title: "Rate limit approaching";
+                                text: "You have used 82% of this month's quota. Consider switching to a smaller model for background tasks.";
+                                theme: DSAlertTheme.warning;
+                            }
+
+                            if root.danger-alert-open: DSAlert {
+                                title: "Deployment failed";
+                                text: "The worker exited with code 1. Check the captured trace before retrying.";
+                                theme: DSAlertTheme.danger;
+                                closable: true;
+                                closed => { root.danger-alert-open = false; }
+                            }
+
+                            if !root.info-alert-open || !root.danger-alert-open: DSButton {
+                                text: "Restore dismissed alerts";
+                                size: DSButtonSize.sm;
+                                theme: DSButtonTheme.outline;
+                                icon: DSIconName.refresh;
+                                clicked => {
+                                    root.info-alert-open = true;
+                                    root.danger-alert-open = true;
+                                }
+                            }
+                        }
+
+                        if root.active-page == 5: DemoBlock {
+                            title: "Dialogs & toasts";
+                            caption: "DSModalTheme.default / warning · DSToastTheme.default · success · warning · danger";
+
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                cross-axis-alignment: center;
+
+                                DSButton {
+                                    text: "Open info dialog";
+                                    icon: DSIconName.info;
+                                    theme: DSButtonTheme.secondary;
+                                    clicked => { root.show-info-modal = true; }
+                                }
+
+                                DSButton {
+                                    text: "Delete workspace";
+                                    icon: DSIconName.trash;
+                                    theme: DSButtonTheme.danger;
+                                    clicked => { root.show-warning-modal = true; }
+                                }
+
+                                DSButton {
+                                    text: "Show toast";
+                                    icon: DSIconName.sparkles;
+                                    theme: DSButtonTheme.outline;
+                                    clicked => {
+                                        root.toast-text = "Settings saved";
+                                        root.toast-theme = DSToastTheme.success;
+                                        root.toast-action-label = "Undo";
+                                        root.toast-closable = true;
+                                        root.show-toast = true;
+                                    }
+                                }
+
+                                DSButton {
+                                    text: "Show error toast";
+                                    theme: DSButtonTheme.ghost;
+                                    clicked => {
+                                        root.toast-text = "Could not reach the model gateway";
+                                        root.toast-theme = DSToastTheme.danger;
+                                        root.toast-action-label = "Retry";
+                                        root.toast-closable = true;
+                                        root.show-toast = true;
+                                    }
+                                }
+                            }
+
+                            Text {
+                                text: "Dialogs render as full-window overlays with a 28px radius panel and layered shadow. Toasts sit bottom-center with a fixed width and auto-dismiss after 3.4s.";
+                                color: DSTheme.label-tertiary;
+                                font-family: DSTheme.font-sans;
+                                font-size: DSTheme.font-sm;
+                                wrap: word-wrap;
+                            }
+                        }
+
+                        if root.active-page == 5: DemoBlock {
+                            title: "Empty states";
+                            caption: "DSEmptyStateTheme.default / accent";
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                cross-axis-alignment: stretch;
+
+                                SurfacePanel {
+                                    horizontal-stretch: 1;
+                                    inset: 0px;
+
+                                    DSEmptyState {
+                                        icon: DSIconName.search;
+                                        title: "No plugins found";
+                                        description: "Try a broader search or browse the marketplace for new tools.";
+                                        action-label: "Clear search";
+                                        action => {
+                                            root.search-text = "";
+                                            root.toast-text = "Search cleared";
+                                            root.toast-theme = DSToastTheme.default;
+                                            root.toast-action-label = "";
+                                            root.toast-closable = true;
+                                            root.show-toast = true;
+                                        }
+                                    }
+                                }
+
+                                SurfacePanel {
+                                    horizontal-stretch: 1;
+                                    inset: 0px;
+
+                                    DSEmptyState {
+                                        theme: DSEmptyStateTheme.accent;
+                                        icon: DSIconName.sparkles;
+                                        title: "Start your first trajectory";
+                                        description: "Run a task and every model call, tool result and retry will land here.";
+                                        action-label: "New session";
+                                        action => {
+                                            root.toast-text = "New session ready";
+                                            root.toast-theme = DSToastTheme.success;
+                                            root.toast-action-label = "";
+                                            root.toast-closable = true;
+                                            root.show-toast = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // ── Page 6: Data ────────────────────────────────────
+                        if root.active-page == 6: PageHeading {
+                            title: "Data";
+                            description: "Surfaces for structured content: cards, list rows, code and terminal blocks, and chat bubbles that shrink to fit short messages and wrap long ones.";
+                        }
+
+                        if root.active-page == 6: DemoBlock {
+                            title: "Cards";
+                            caption: "DSCardTheme.default · inset · accent";
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                cross-axis-alignment: stretch;
+
+                                DSCard {
+                                    horizontal-stretch: 1;
+                                    title: "Default card";
+                                    subtitle: "bg-card · radius 20";
+
+                                    Text {
+                                        text: "Independent surfaces for plugin details, documentation and grouped settings.";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-md;
+                                        wrap: word-wrap;
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: start;
+
+                                        DSTag {
+                                            text: "DSCardTheme.default";
+                                            theme: DSTagTheme.neutral;
+                                        }
+                                    }
+                                }
+
+                                DSCard {
+                                    horizontal-stretch: 1;
+                                    theme: DSCardTheme.inset;
+                                    title: "Inset card";
+                                    subtitle: "bg-module · radius 16";
+
+                                    Text {
+                                        text: "Recessed sections for stats, nested groups and secondary content inside a larger panel.";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-md;
+                                        wrap: word-wrap;
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: start;
+
+                                        DSTag {
+                                            text: "DSCardTheme.inset";
+                                            theme: DSTagTheme.outline;
+                                        }
+                                    }
+                                }
+
+                                DSCard {
+                                    horizontal-stretch: 1;
+                                    theme: DSCardTheme.accent;
+                                    title: "Accent card";
+                                    subtitle: "bg-accent-soft · tinted border";
+
+                                    Text {
+                                        text: "Highlights tips, onboarding steps or the currently active workspace.";
+                                        color: DSTheme.label-secondary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-md;
+                                        wrap: word-wrap;
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: start;
+
+                                        DSTag {
+                                            text: "DSCardTheme.accent";
+                                            theme: DSTagTheme.info;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.active-page == 6: DemoBlock {
+                            title: "Code blocks";
+                            caption: "DSCodeBlockTheme.code / terminal";
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                cross-axis-alignment: start;
+
+                                DSCodeBlock {
+                                    horizontal-stretch: 1;
+                                    language: "slint";
+                                    code: "DSButton {\n    text: \"Ship it\";\n    theme: DSButtonTheme.primary;\n    clicked => { root.ship(); }\n}";
+                                    copy-requested(code) => {
+                                        root.toast-text = "Code copied to clipboard";
+                                        root.toast-theme = DSToastTheme.success;
+                                        root.toast-action-label = "";
+                                        root.toast-closable = false;
+                                        root.show-toast = true;
+                                    }
+                                }
+
+                                DSCodeBlock {
+                                    horizontal-stretch: 1;
+                                    theme: DSCodeBlockTheme.terminal;
+                                    title: "slint-dsh-ui";
+                                    code: "slint-viewer --check .\ncargo run --release\n# 24 components · 1 theme switch";
+                                    copy-requested(code) => {
+                                        root.toast-text = "Command copied to clipboard";
+                                        root.toast-theme = DSToastTheme.success;
+                                        root.toast-action-label = "";
+                                        root.toast-closable = false;
+                                        root.show-toast = true;
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.active-page == 6: DemoBlock {
+                            title: "List items";
+                            caption: "DSListItemTheme.default · menu · danger";
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                cross-axis-alignment: stretch;
+
+                                SurfacePanel {
+                                    horizontal-stretch: 1;
+                                    inset: 6px;
+
+                                    DSListItem {
+                                        title: "deepseek-harness";
+                                        subtitle: "Plugin · 12 tools · enabled";
+                                        icon: DSIconName.folder;
+                                        badge: "New";
+                                        trailing-icon: DSIconName.chevron-right;
+                                        selected: root.list-selected == 0;
+                                        clicked => { root.list-selected = 0; }
+                                    }
+
+                                    DSListItem {
+                                        title: "trajectory-viewer";
+                                        subtitle: "Plugin · 4 tools · enabled";
+                                        icon: DSIconName.layers;
+                                        trailing-icon: DSIconName.chevron-right;
+                                        selected: root.list-selected == 1;
+                                        clicked => { root.list-selected = 1; }
+                                    }
+
+                                    DSListItem {
+                                        title: "theme-studio";
+                                        subtitle: "Plugin · disabled";
+                                        icon: DSIconName.palette;
+                                        badge: "Beta";
+                                        trailing-text: "0.4.2";
+                                        selected: root.list-selected == 2;
+                                        clicked => { root.list-selected = 2; }
+                                    }
+
+                                    Text {
+                                        text: "Default rows: 32px icon tile, title, subtitle, badge and trailing metadata. Click a row to select it.";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-xs;
+                                        wrap: word-wrap;
+                                    }
+                                }
+
+                                SurfacePanel {
+                                    horizontal-stretch: 1;
+                                    inset: 6px;
+
+                                    DSListItem {
+                                        title: "Copy plugin ID";
+                                        icon: DSIconName.copy;
+                                        trailing-text: "⌘C";
+                                        theme: DSListItemTheme.menu;
+                                    }
+
+                                    DSListItem {
+                                        title: "Open in editor";
+                                        icon: DSIconName.code;
+                                        trailing-icon: DSIconName.external-link;
+                                        theme: DSListItemTheme.menu;
+                                    }
+
+                                    DSListItem {
+                                        title: "Reload plugin";
+                                        icon: DSIconName.refresh;
+                                        trailing-text: "⌘R";
+                                        theme: DSListItemTheme.menu;
+                                    }
+
+                                    Rectangle {
+                                        height: 1px;
+                                        background: DSTheme.border-l1;
+                                    }
+
+                                    DSListItem {
+                                        title: "Uninstall plugin";
+                                        icon: DSIconName.trash;
+                                        theme: DSListItemTheme.danger;
+                                        clicked => { root.show-warning-modal = true; }
+                                    }
+
+                                    Text {
+                                        text: "Menu rows are 32px tall with an 8px radius; destructive rows use the danger tone and open the warning dialog.";
+                                        color: DSTheme.label-tertiary;
+                                        font-family: DSTheme.font-sans;
+                                        font-size: DSTheme.font-xs;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.active-page == 6: DemoBlock {
+                            title: "Message bubbles";
+                            caption: "DSMessageBubbleTheme.user / assistant";
+
+                            SurfacePanel {
+                                inset: 14px;
+
+                                DSMessageBubble {
+                                    sender: "You";
+                                    theme: DSMessageBubbleTheme.user;
+                                    text: "Summarise the failing traces and suggest a fix.";
+                                }
+
+                                DSMessageBubble {
+                                    sender: "DeepSeek Harness";
+                                    text: "Three traces failed at the tool-call boundary. The plugin returns an empty schema for `run_command`, so the harness rejects the call before execution. Add the missing parameter schema and reload the plugin.";
+                                }
+
+                                DSMessageBubble {
+                                    sender: "You";
+                                    theme: DSMessageBubbleTheme.user;
+                                    text: "Great — open a patch.";
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Slim scrollbar driven by the Flickable offset
+                track := Rectangle {
+                    x: parent.width - 10px;
+                    y: 10px;
+                    width: 6px;
+                    height: parent.height - 20px;
+                    border-radius: 3px;
+                    background: transparent;
+                    visible: fl.content-height > fl.height;
+
+                    Rectangle {
+                        width: 100%;
+                        height: max(28px, track.height * fl.height / max(fl.content-height, 1px));
+                        y: (track.height - self.height) * (-fl.content-y / max(fl.content-height - fl.height, 1px));
+                        border-radius: 3px;
+                        background: DSTheme.label-tertiary;
+                        opacity: 0.55;
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Overlays ───────────────────────────────────────────────────────────
+
+    DSModal {
+        visible: root.show-info-modal;
+        title: "About slint-dsh-ui";
+        description: "A DeepSeek Harness inspired component library for Slint. Every color, radius and spacing decision lives in the DSTheme global, so the whole interface switches between light and dark from one boolean.";
+        confirm-label: "Explore buttons";
+        show-cancel: false;
+
+        confirm => {
+            root.show-info-modal = false;
+            root.active-page = 1;
+        }
+
+        cancel => { root.show-info-modal = false; }
+
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            cross-axis-alignment: center;
+
+            DSTag {
+                text: "24 components";
+                theme: DSTagTheme.info;
+                show-dot: true;
+            }
+
+            DSTag {
+                text: "37 icons";
+                theme: DSTagTheme.neutral;
+            }
+
+            DSTag {
+                text: "1 global switch";
+                theme: DSTagTheme.success;
+            }
+        }
+
+        DSAlert {
+            text: "Tip: use the sun / moon button in the top bar to flip DSTheme.dark.";
+            theme: DSAlertTheme.info;
+        }
+    }
+
+    DSModal {
+        visible: root.show-warning-modal;
+        theme: DSModalTheme.warning;
+        title: "Delete workspace?";
+        description: "This removes the workspace, its cached traces and installed plugin state from this device.";
+        confirm-label: "Delete workspace";
+        cancel-label: "Keep workspace";
+
+        confirm => {
+            root.show-warning-modal = false;
+            root.toast-text = "Workspace deleted";
+            root.toast-theme = DSToastTheme.success;
+            root.toast-action-label = "Undo";
+            root.toast-closable = true;
+            root.show-toast = true;
+        }
+
+        cancel => { root.show-warning-modal = false; }
+
+        DSInput {
+            placeholder: "Type the workspace name to confirm";
+            leading-icon: DSIconName.folder;
+        }
+
+        DSAlert {
+            text: "This action cannot be undone.";
+            theme: DSAlertTheme.warning;
+        }
+    }
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+
+        DSToast {
+            visible: root.show-toast;
+            x: (parent.width - self.width) / 2;
+            y: parent.height - 74px;
+            text: root.toast-text;
+            theme: root.toast-theme;
+            action-label: root.toast-action-label;
+            closable: root.toast-closable;
+            action => { root.show-toast = false; }
+            closed => { root.show-toast = false; }
+        }
+    }
+}

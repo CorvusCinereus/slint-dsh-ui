@@ -1,0 +1,86 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSStateDotState {
+    idle,
+    ongoing,
+    success,
+    warning,
+    error,
+}
+
+/// Compact status indicator in the spirit of DeepSeek Harness `StateDot`.
+/// `ongoing` renders a rotating loader; every other state is a solid dot.
+/// Optionally shows a short label beside the mark.
+export component DSStateDot inherits HorizontalLayout {
+    in property <DSStateDotState> state: DSStateDotState.idle;
+    in property <string> label;
+
+    property <float> angle: 0.0;
+
+    height: 20px;
+    spacing: 6px;
+    alignment: start;
+
+    accessible-role: text;
+    accessible-label: root.label;
+
+    Timer {
+        interval: 16ms;
+        running: root.state == DSStateDotState.ongoing;
+        triggered => {
+            root.angle = Math.mod(root.angle + 18.0, 360.0);
+        }
+    }
+
+    Rectangle {
+        width: 16px;
+        height: 16px;
+
+        if root.state == DSStateDotState.ongoing: Image {
+            source: @image-url("../icons/assets/loader.svg");
+            width: 14px;
+            height: 14px;
+            x: 1px;
+            y: 1px;
+            colorize: DSTheme.label-tertiary;
+            transform-rotation: root.angle * 1deg;
+            transform-origin: { x: 7px, y: 7px };
+        }
+
+        if root.state != DSStateDotState.ongoing: Rectangle {
+            width: 8px;
+            height: 8px;
+            x: 4px;
+            y: 4px;
+            border-radius: 4px;
+            background: root.state == DSStateDotState.success ? DSTheme.success
+                : root.state == DSStateDotState.warning ? DSTheme.warning
+                : root.state == DSStateDotState.error ? DSTheme.danger
+                : DSTheme.idle;
+        }
+    }
+
+    if root.label != "": Text {
+        text: root.label;
+        color: DSTheme.label-secondary;
+        font-family: DSTheme.font-sans;
+        font-size: DSTheme.font-md;
+        vertical-alignment: center;
+    }
+}

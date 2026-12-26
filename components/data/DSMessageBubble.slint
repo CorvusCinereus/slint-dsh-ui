@@ -1,0 +1,69 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSMessageBubbleTheme {
+    /// Incoming / assistant message: light card with a hairline border.
+    assistant,
+    /// Outgoing / user message: tinted bubble without a border.
+    user,
+}
+
+/// Chat bubble that shrinks to fit short text and wraps long text at 460px.
+/// The root is a row so `user` bubbles align to the trailing edge.
+export component DSMessageBubble inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> sender;
+    in property <DSMessageBubbleTheme> theme: DSMessageBubbleTheme.assistant;
+
+    property <bool> is-user: root.theme == DSMessageBubbleTheme.user;
+
+    alignment: root.is-user ? end : start;
+
+    Rectangle {
+        background: root.is-user ? DSTheme.bg-message : DSTheme.bg-layer-1;
+        border-radius: DSTheme.radius-lg;
+        border-width: root.is-user ? 0px : 1px;
+        border-color: DSTheme.border-l1;
+        max-width: 460px;
+
+        VerticalLayout {
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 9px;
+            padding-bottom: 10px;
+            spacing: 3px;
+
+            if root.sender != "": Text {
+                text: root.sender;
+                color: root.is-user ? DSTheme.label-accent : DSTheme.label-tertiary;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-xs;
+                font-weight: DSTheme.weight-semibold;
+            }
+
+            Text {
+                text: root.text;
+                color: DSTheme.label-primary;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-base;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

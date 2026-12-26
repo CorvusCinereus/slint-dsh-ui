@@ -1,0 +1,106 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+
+export enum DSInputTheme {
+    outline,
+    filled,
+}
+
+export component DSInput inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <DSInputTheme> theme: DSInputTheme.outline;
+    in property <DSIconName> leading-icon: DSIconName.none;
+    in property <DSIconName> trailing-icon: DSIconName.none;
+    in property <bool> enabled: true;
+    in property <bool> read-only: false;
+    out property <bool> has-focus: ti.has-focus;
+    callback edited(string);
+    callback accepted();
+
+    property <bool> hovered: ta.has-hover && root.enabled;
+    property <bool> is-filled: root.theme == DSInputTheme.filled;
+    property <length> icon-inset: root.leading-icon != DSIconName.none ? 38px : 12px;
+    property <length> trailing-inset: root.trailing-icon != DSIconName.none ? 38px : 12px;
+    property <brush> field-bg: root.is-filled ? DSTheme.bg-module : DSTheme.bg-input;
+
+    height: 36px;
+    min-width: 140px;
+    border-radius: DSTheme.radius-md;
+    background: root.field-bg;
+    border-width: ti.has-focus ? 2px : 1px;
+    border-color: ti.has-focus ? DSTheme.accent
+        : root.is-filled ? rgba(0, 0, 0, 0)
+        : root.hovered ? DSTheme.border-l4
+        : DSTheme.border-l3;
+    opacity: root.enabled ? 1.0 : 0.5;
+
+    animate border-color { duration: DSTheme.duration-fast; }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        clicked => { ti.focus(); }
+    }
+
+    if root.leading-icon != DSIconName.none: DSIcon {
+        icon: root.leading-icon;
+        size: 16px;
+        tint: ti.has-focus ? DSTheme.accent : DSTheme.label-tertiary;
+        x: 12px;
+        y: (root.height - 16px) / 2;
+    }
+
+    if root.text == "": Text {
+        text: root.placeholder;
+        color: DSTheme.label-tertiary;
+        font-family: DSTheme.font-sans;
+        font-size: DSTheme.font-base;
+        vertical-alignment: center;
+        x: root.icon-inset;
+        y: 0;
+        width: root.width - root.icon-inset - root.trailing-inset;
+        height: root.height;
+        overflow: elide;
+    }
+
+    ti := TextInput {
+        text <=> root.text;
+        enabled: root.enabled;
+        read-only: root.read-only;
+        color: DSTheme.label-primary;
+        font-family: DSTheme.font-sans;
+        font-size: DSTheme.font-base;
+        font-weight: DSTheme.weight-regular;
+        vertical-alignment: center;
+        x: root.icon-inset;
+        y: 0;
+        width: root.width - root.icon-inset - root.trailing-inset;
+        height: root.height;
+        edited => { root.edited(root.text); }
+        accepted => { root.accepted(); }
+    }
+
+    if root.trailing-icon != DSIconName.none: DSIcon {
+        icon: root.trailing-icon;
+        size: 16px;
+        tint: DSTheme.label-tertiary;
+        x: root.width - 28px;
+        y: (root.height - 16px) / 2;
+    }
+}

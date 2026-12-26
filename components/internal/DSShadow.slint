@@ -1,0 +1,68 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+// Soft, multi-layer shadow approximation (Slint has no CSS box-shadow / blur
+// element). Place as the first child of a transparent wrapper that sits behind
+// the actual surface. Layers extend outside the wrapper and are never clipped.
+
+export component DSShadow inherits Rectangle {
+    in property <length> radius: 16px;
+    in property <length> lift: 4px;
+    /// 1 = subtle (cards, menus), 2 = raised (toasts), 3 = modal.
+    in property <int> strength: 2;
+
+    background: transparent;
+
+    Rectangle {
+        x: -16px;
+        y: root.lift - 14px;
+        width: parent.width + 32px;
+        height: parent.height + 32px;
+        border-radius: root.radius + 16px;
+        background: #000000;
+        opacity: root.strength >= 3 ? 0.022 : root.strength == 2 ? 0.016 : 0;
+    }
+
+    Rectangle {
+        x: -8px;
+        y: root.lift - 7px;
+        width: parent.width + 16px;
+        height: parent.height + 18px;
+        border-radius: root.radius + 8px;
+        background: #000000;
+        opacity: root.strength >= 2 ? 0.028 : 0.018;
+    }
+
+    Rectangle {
+        x: -3px;
+        y: root.lift - 2px;
+        width: parent.width + 6px;
+        height: parent.height + 9px;
+        border-radius: root.radius + 3px;
+        background: #000000;
+        opacity: 0.04;
+    }
+
+    Rectangle {
+        x: 0;
+        y: root.lift;
+        width: 100%;
+        height: 100%;
+        border-radius: root.radius;
+        background: #000000;
+        opacity: 0.05;
+    }
+}

@@ -1,0 +1,113 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+// Monochrome line icons, 24px viewBox, painted through colorize so they always
+// follow the active DSTheme palette.
+export enum DSIconName {
+    none,
+    search,
+    plus,
+    close,
+    check,
+    chevron-down,
+    chevron-right,
+    chevron-left,
+    sun,
+    moon,
+    palette,
+    copy,
+    info,
+    warning,
+    alert,
+    check-circle,
+    sparkles,
+    settings,
+    folder,
+    file,
+    terminal,
+    code,
+    message,
+    send,
+    paperclip,
+    trash,
+    more,
+    refresh,
+    external-link,
+    menu,
+    arrow-right,
+    arrow-left,
+    eye,
+    eye-off,
+    layers,
+    download,
+    command,
+    loader,
+}
+
+export component DSIcon inherits Rectangle {
+    in property <DSIconName> icon: DSIconName.none;
+    in property <length> size: 16px;
+    in property <brush> tint: DSTheme.label-secondary;
+
+    width: root.size;
+    height: root.size;
+    visible: root.icon != DSIconName.none;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        colorize: root.tint;
+        source: root.icon == DSIconName.search ? @image-url("assets/search.svg")
+            : root.icon == DSIconName.plus ? @image-url("assets/plus.svg")
+            : root.icon == DSIconName.close ? @image-url("assets/close.svg")
+            : root.icon == DSIconName.check ? @image-url("assets/check.svg")
+            : root.icon == DSIconName.chevron-down ? @image-url("assets/chevron-down.svg")
+            : root.icon == DSIconName.chevron-right ? @image-url("assets/chevron-right.svg")
+            : root.icon == DSIconName.chevron-left ? @image-url("assets/chevron-left.svg")
+            : root.icon == DSIconName.sun ? @image-url("assets/sun.svg")
+            : root.icon == DSIconName.moon ? @image-url("assets/moon.svg")
+            : root.icon == DSIconName.palette ? @image-url("assets/palette.svg")
+            : root.icon == DSIconName.copy ? @image-url("assets/copy.svg")
+            : root.icon == DSIconName.info ? @image-url("assets/info.svg")
+            : root.icon == DSIconName.warning ? @image-url("assets/warning.svg")
+            : root.icon == DSIconName.alert ? @image-url("assets/alert.svg")
+            : root.icon == DSIconName.check-circle ? @image-url("assets/check-circle.svg")
+            : root.icon == DSIconName.sparkles ? @image-url("assets/sparkles.svg")
+            : root.icon == DSIconName.settings ? @image-url("assets/settings.svg")
+            : root.icon == DSIconName.folder ? @image-url("assets/folder.svg")
+            : root.icon == DSIconName.file ? @image-url("assets/file.svg")
+            : root.icon == DSIconName.terminal ? @image-url("assets/terminal.svg")
+            : root.icon == DSIconName.code ? @image-url("assets/code.svg")
+            : root.icon == DSIconName.message ? @image-url("assets/message.svg")
+            : root.icon == DSIconName.send ? @image-url("assets/send.svg")
+            : root.icon == DSIconName.paperclip ? @image-url("assets/paperclip.svg")
+            : root.icon == DSIconName.trash ? @image-url("assets/trash.svg")
+            : root.icon == DSIconName.more ? @image-url("assets/more.svg")
+            : root.icon == DSIconName.refresh ? @image-url("assets/refresh.svg")
+            : root.icon == DSIconName.external-link ? @image-url("assets/external-link.svg")
+            : root.icon == DSIconName.menu ? @image-url("assets/menu.svg")
+            : root.icon == DSIconName.arrow-right ? @image-url("assets/arrow-right.svg")
+            : root.icon == DSIconName.arrow-left ? @image-url("assets/arrow-left.svg")
+            : root.icon == DSIconName.eye ? @image-url("assets/eye.svg")
+            : root.icon == DSIconName.eye-off ? @image-url("assets/eye-off.svg")
+            : root.icon == DSIconName.layers ? @image-url("assets/layers.svg")
+            : root.icon == DSIconName.download ? @image-url("assets/download.svg")
+            : root.icon == DSIconName.command ? @image-url("assets/command.svg")
+            : @image-url("assets/loader.svg");
+    }
+}

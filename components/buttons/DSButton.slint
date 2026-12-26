@@ -1,0 +1,141 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+
+/// Visual variants of DSButton. Chosen per instance through the `theme` property.
+export enum DSButtonTheme {
+    primary,
+    accent,
+    secondary,
+    outline,
+    ghost,
+    danger,
+}
+
+export enum DSButtonSize {
+    sm,
+    md,
+}
+
+export component DSButton inherits Rectangle {
+    in property <string> text;
+    in property <DSButtonTheme> theme: DSButtonTheme.primary;
+    in property <DSButtonSize> size: DSButtonSize.md;
+    in property <DSIconName> icon: DSIconName.none;
+    in property <DSIconName> trailing-icon: DSIconName.none;
+    in property <bool> enabled: true;
+    out property <bool> has-focus: fs.has-focus;
+    callback clicked();
+
+    property <bool> is-sm: root.size == DSButtonSize.sm;
+    property <bool> hovered: ta.has-hover && root.enabled;
+    property <bool> pressed: ta.pressed && root.enabled;
+
+    property <brush> base-bg:
+        root.theme == DSButtonTheme.primary ? DSTheme.primary-fill
+        : root.theme == DSButtonTheme.accent ? DSTheme.accent-fill
+        : root.theme == DSButtonTheme.secondary ? DSTheme.secondary-fill
+        : root.theme == DSButtonTheme.danger ? DSTheme.danger-fill
+        : rgba(0, 0, 0, 0);
+
+    property <brush> hover-bg:
+        root.theme == DSButtonTheme.primary ? DSTheme.primary-fill-hover
+        : root.theme == DSButtonTheme.accent ? DSTheme.accent-fill-hover
+        : root.theme == DSButtonTheme.secondary ? DSTheme.secondary-fill-hover
+        : root.theme == DSButtonTheme.danger ? DSTheme.danger-fill-hover
+        : root.theme == DSButtonTheme.outline ? DSTheme.bg-hover
+        : DSTheme.bg-hover;
+
+    property <brush> active-bg:
+        root.theme == DSButtonTheme.primary ? DSTheme.primary-fill-active
+        : root.theme == DSButtonTheme.accent ? DSTheme.accent-fill-active
+        : root.theme == DSButtonTheme.secondary ? DSTheme.secondary-fill-active
+        : root.theme == DSButtonTheme.danger ? DSTheme.danger-fill-active
+        : DSTheme.bg-active;
+
+    property <brush> fg:
+        root.theme == DSButtonTheme.primary ? DSTheme.label-on-primary
+        : root.theme == DSButtonTheme.accent ? DSTheme.label-on-accent
+        : root.theme == DSButtonTheme.danger ? DSTheme.label-on-danger
+        : DSTheme.label-primary;
+
+    height: root.is-sm ? 28px : 36px;
+    min-width: root.is-sm ? 44px : 56px;
+    border-radius: root.is-sm ? DSTheme.radius-sm : DSTheme.radius-md;
+    background: root.pressed ? root.active-bg : root.hovered ? root.hover-bg : root.base-bg;
+    border-width: root.has-focus ? 2px : (root.theme == DSButtonTheme.outline ? 1px : 0px);
+    border-color: root.has-focus ? DSTheme.focus-ring
+        : root.theme == DSButtonTheme.outline ? DSTheme.border-l3
+        : rgba(0, 0, 0, 0);
+    opacity: root.enabled ? 1.0 : 0.4;
+
+    animate background { duration: DSTheme.duration-fast; }
+    animate opacity { duration: DSTheme.duration-fast; }
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (root.enabled && (event.text == " " || event.text == "\n")) {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+
+        HorizontalLayout {
+            padding-left: root.is-sm ? 10px : 14px;
+            padding-right: root.is-sm ? 10px : 14px;
+            spacing: root.is-sm ? 5px : 6px;
+            alignment: center;
+            cross-axis-alignment: center;
+
+            if root.icon != DSIconName.none: DSIcon {
+                icon: root.icon;
+                size: root.is-sm ? 14px : 16px;
+                tint: root.fg;
+            }
+
+            Text {
+                text: root.text;
+                color: root.fg;
+                font-family: DSTheme.font-sans;
+                font-size: root.is-sm ? DSTheme.font-sm : DSTheme.font-base;
+                font-weight: DSTheme.weight-medium;
+                vertical-alignment: center;
+            }
+
+            if root.trailing-icon != DSIconName.none: DSIcon {
+                icon: root.trailing-icon;
+                size: root.is-sm ? 14px : 16px;
+                tint: root.fg;
+            }
+        }
+
+        ta := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: root.enabled ? pointer : default;
+            clicked => {
+                fs.focus();
+                root.clicked();
+            }
+        }
+    }
+}

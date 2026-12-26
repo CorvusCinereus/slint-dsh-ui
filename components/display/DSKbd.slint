@@ -1,0 +1,50 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSKbdTheme {
+    outlined,
+    filled,
+}
+
+export component DSKbd inherits Rectangle {
+    in property <string> text;
+    in property <DSKbdTheme> theme: DSKbdTheme.outlined;
+
+    height: 20px;
+    min-width: 20px;
+    border-radius: DSTheme.radius-xs;
+    background: root.theme == DSKbdTheme.filled ? DSTheme.kbd-fill : rgba(0, 0, 0, 0);
+    border-width: root.theme == DSKbdTheme.outlined ? 1px : 0px;
+    border-color: DSTheme.border-l3;
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        alignment: center;
+
+        Text {
+            text: root.text;
+            color: DSTheme.label-secondary;
+            font-family: DSTheme.font-mono;
+            font-size: DSTheme.font-xs;
+            font-weight: DSTheme.weight-medium;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

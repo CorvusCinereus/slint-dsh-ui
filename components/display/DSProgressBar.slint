@@ -1,0 +1,60 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSProgressBarTheme {
+    accent,
+    success,
+    warning,
+    danger,
+    neutral,
+}
+
+export component DSProgressBar inherits Rectangle {
+    /// Progress in the 0..1 range; values outside are clamped.
+    in property <float> value: 0.0;
+    in property <DSProgressBarTheme> theme: DSProgressBarTheme.accent;
+
+    property <brush> fill:
+        root.theme == DSProgressBarTheme.accent ? DSTheme.accent-fill
+        : root.theme == DSProgressBarTheme.success ? DSTheme.success
+        : root.theme == DSProgressBarTheme.warning ? DSTheme.warning
+        : root.theme == DSProgressBarTheme.danger ? DSTheme.danger
+        : DSTheme.label-tertiary;
+
+    height: 6px;
+    border-radius: 3px;
+    background: DSTheme.bg-module;
+
+    accessible-role: progress-indicator;
+    accessible-value: (root.value.clamp(0.0, 1.0) * 100.0).round();
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        height: 100%;
+        width: parent.width * root.value.clamp(0.0, 1.0);
+        border-radius: 3px;
+        background: root.fill;
+
+        animate width {
+            duration: DSTheme.duration-normal;
+            easing: ease-out;
+        }
+        animate background { duration: DSTheme.duration-fast; }
+    }
+}

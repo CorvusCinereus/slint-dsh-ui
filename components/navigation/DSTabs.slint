@@ -1,0 +1,95 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSTabsTheme {
+    /// Underline tabs, as used by the DeepSeek Harness trajectory view.
+    underline,
+    /// Compact pill tabs for view / filter switchers.
+    pill,
+}
+
+export component DSTabs inherits Rectangle {
+    in property <[string]> items;
+    in-out property <int> current: 0;
+    in property <DSTabsTheme> theme: DSTabsTheme.underline;
+    callback changed(int);
+
+    property <bool> is-pill: root.theme == DSTabsTheme.pill;
+
+    height: root.is-pill ? 36px : 42px;
+
+    if !root.is-pill: Rectangle {
+        x: 0;
+        y: root.height - 1px;
+        width: 100%;
+        height: 1px;
+        background: DSTheme.border-l1;
+    }
+
+    HorizontalLayout {
+        padding-left: 0;
+        padding-right: 0;
+        spacing: root.is-pill ? 6px : 24px;
+        alignment: start;
+        for label[idx] in root.items: Rectangle {
+            height: root.is-pill ? 36px : 42px;
+            border-radius: root.is-pill ? 10px : 0px;
+            background: root.is-pill
+                ? (root.current == idx ? DSTheme.bg-selected
+                : tab-ta.has-hover ? DSTheme.bg-hover : rgba(0, 0, 0, 0))
+                : rgba(0, 0, 0, 0);
+
+            animate background { duration: DSTheme.duration-fast; }
+
+            HorizontalLayout {
+                padding-left: root.is-pill ? 12px : 2px;
+                padding-right: root.is-pill ? 12px : 2px;
+                alignment: center;
+
+                Text {
+                    text: label;
+                    color: root.current == idx || tab-ta.has-hover ? DSTheme.label-primary : DSTheme.label-secondary;
+                    font-family: DSTheme.font-sans;
+                    font-size: root.is-pill ? DSTheme.font-md : DSTheme.font-base;
+                    font-weight: root.current == idx ? DSTheme.weight-medium : DSTheme.weight-regular;
+                    vertical-alignment: center;
+                }
+            }
+
+            if !root.is-pill: Rectangle {
+                x: 0;
+                y: parent.height - 2px;
+                width: 100%;
+                height: 2px;
+                border-radius: 1px;
+                background: DSTheme.accent;
+                visible: root.current == idx;
+            }
+
+            tab-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    if (root.current != idx) {
+                        root.current = idx;
+                        root.changed(idx);
+                    }
+                }
+            }
+        }
+    }
+}

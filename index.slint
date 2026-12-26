@@ -1,0 +1,145 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+// slint-dsh-ui — DeepSeek Harness inspired Slint component library.
+//
+// Consumers import everything from this single entry point:
+//
+//     import {
+//         DSTheme, DSButton, DSButtonTheme, DSButtonSize,
+//         DSInput, DSIconName, ...
+//     } from "path/to/slint-dsh-ui/index.slint";
+//
+// Theme switching is done once through the global `DSTheme.dark`:
+//     DSTheme.dark = true;   // from Slint
+// or  ui.global::<DSTheme>().set_dark(true);  // from Rust
+
+import { DSTheme } from "theme/tokens.slint";
+export { DSTheme }
+import { DSIcon, DSIconName } from "components/icons/DSIcon.slint";
+export {
+    DSIcon,
+    DSIconName,
+}
+
+// ── Buttons ────────────────────────────────────────────────────────────────
+import {
+    DSButton,
+    DSButtonSize,
+    DSButtonTheme,
+} from "components/buttons/DSButton.slint";
+export { DSButton, DSButtonSize, DSButtonTheme }
+import {
+    DSIconButton,
+    DSIconButtonSize,
+    DSIconButtonTheme,
+} from "components/buttons/DSIconButton.slint";
+export {
+    DSIconButton,
+    DSIconButtonSize,
+    DSIconButtonTheme,
+}
+
+// ── Inputs ─────────────────────────────────────────────────────────────────
+import { DSInput, DSInputTheme } from "components/inputs/DSInput.slint";
+export { DSInput, DSInputTheme }
+import {
+    DSTextArea,
+    DSTextAreaTheme,
+} from "components/inputs/DSTextArea.slint";
+export { DSTextArea, DSTextAreaTheme }
+import {
+    DSCheckbox,
+    DSCheckboxTheme,
+} from "components/inputs/DSCheckbox.slint";
+export { DSCheckbox, DSCheckboxTheme }
+import { DSSwitch, DSSwitchTheme } from "components/inputs/DSSwitch.slint";
+export {
+    DSSwitch,
+    DSSwitchTheme,
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+import {
+    DSSegmentedControl,
+    DSSegmentedControlTheme,
+} from "components/navigation/DSSegmentedControl.slint";
+export { DSSegmentedControl, DSSegmentedControlTheme }
+import { DSTabs, DSTabsTheme } from "components/navigation/DSTabs.slint";
+export { DSTabs, DSTabsTheme }
+import { DSBreadcrumb } from "components/navigation/DSBreadcrumb.slint";
+export { DSBreadcrumb }
+import {
+    DSSidebarItem,
+    DSSidebarItemTheme,
+} from "components/navigation/DSSidebarItem.slint";
+export {
+    DSSidebarItem,
+    DSSidebarItemTheme,
+}
+
+// ── Display ────────────────────────────────────────────────────────────────
+import { DSTag, DSTagTheme } from "components/display/DSTag.slint";
+export { DSTag, DSTagTheme }
+import { DSAvatar, DSAvatarTheme } from "components/display/DSAvatar.slint";
+export { DSAvatar, DSAvatarTheme }
+import {
+    DSStateDot,
+    DSStateDotState,
+} from "components/display/DSStateDot.slint";
+export { DSStateDot, DSStateDotState }
+import { DSKbd, DSKbdTheme } from "components/display/DSKbd.slint";
+export { DSKbd, DSKbdTheme }
+import {
+    DSProgressBar,
+    DSProgressBarTheme,
+} from "components/display/DSProgressBar.slint";
+export {
+    DSProgressBar,
+    DSProgressBarTheme,
+}
+
+// ── Feedback ───────────────────────────────────────────────────────────────
+import { DSAlert, DSAlertTheme } from "components/feedback/DSAlert.slint";
+export { DSAlert, DSAlertTheme }
+import { DSToast, DSToastTheme } from "components/feedback/DSToast.slint";
+export { DSToast, DSToastTheme }
+import {
+    DSEmptyState,
+    DSEmptyStateTheme,
+} from "components/feedback/DSEmptyState.slint";
+export { DSEmptyState, DSEmptyStateTheme }
+import { DSModal, DSModalTheme } from "components/feedback/DSModal.slint";
+export {
+    DSModal,
+    DSModalTheme,
+}
+
+// ── Data display ───────────────────────────────────────────────────────────
+import { DSCard, DSCardTheme } from "components/data/DSCard.slint";
+export { DSCard, DSCardTheme }
+import { DSListItem, DSListItemTheme } from "components/data/DSListItem.slint";
+export { DSListItem, DSListItemTheme }
+import {
+    DSCodeBlock,
+    DSCodeBlockTheme,
+} from "components/data/DSCodeBlock.slint";
+export { DSCodeBlock, DSCodeBlockTheme }
+import {
+    DSMessageBubble,
+    DSMessageBubbleTheme,
+} from "components/data/DSMessageBubble.slint";
+export { DSMessageBubble, DSMessageBubbleTheme }

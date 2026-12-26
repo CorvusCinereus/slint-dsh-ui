@@ -1,0 +1,108 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+import {
+    DSButton,
+    DSButtonSize,
+    DSButtonTheme,
+} from "../buttons/DSButton.slint";
+
+export enum DSEmptyStateTheme {
+    /// Neutral icon tile.
+    default,
+    /// Brand tinted icon tile.
+    accent,
+}
+
+/// Placeholder for lists, search results or panels with nothing to show yet.
+export component DSEmptyState inherits VerticalLayout {
+    in property <string> title;
+    in property <string> description;
+    in property <DSIconName> icon: DSIconName.folder;
+    in property <string> action-label;
+    in property <DSEmptyStateTheme> theme: DSEmptyStateTheme.default;
+    callback action();
+
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-top: 28px;
+    padding-bottom: 28px;
+    spacing: 6px;
+    alignment: center;
+
+    HorizontalLayout {
+        alignment: center;
+
+        Rectangle {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: root.theme == DSEmptyStateTheme.accent ? DSTheme.bg-accent-soft : DSTheme.bg-module;
+
+            DSIcon {
+                icon: root.icon;
+                size: 22px;
+                tint: root.theme == DSEmptyStateTheme.accent ? DSTheme.accent : DSTheme.label-tertiary;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+    }
+
+    Rectangle {
+        height: 6px;
+    }
+
+    Text {
+        text: root.title;
+        color: DSTheme.label-primary;
+        font-family: DSTheme.font-sans;
+        font-size: DSTheme.font-lg;
+        font-weight: DSTheme.weight-semibold;
+        horizontal-alignment: center;
+    }
+
+    if root.description != "": HorizontalLayout {
+        alignment: center;
+
+        Text {
+            text: root.description;
+            color: DSTheme.label-secondary;
+            font-family: DSTheme.font-sans;
+            font-size: DSTheme.font-md;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            max-width: 340px;
+        }
+    }
+
+    if root.action-label != "": Rectangle {
+        height: 10px;
+    }
+
+    if root.action-label != "": HorizontalLayout {
+        alignment: center;
+
+        DSButton {
+            text: root.action-label;
+            theme: DSButtonTheme.outline;
+            size: DSButtonSize.sm;
+            clicked => { root.action(); }
+        }
+    }
+}

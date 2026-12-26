@@ -1,0 +1,110 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSSegmentedControlTheme {
+    /// DSH segmented control: translucent track with a raised sliding indicator.
+    track,
+    /// Pill variant with an accent-colored active segment.
+    pill,
+}
+
+export component DSSegmentedControl inherits Rectangle {
+    in property <[string]> items;
+    in-out property <int> current: 0;
+    in property <DSSegmentedControlTheme> theme: DSSegmentedControlTheme.track;
+    in property <bool> enabled: true;
+    callback changed(int);
+
+    property <bool> is-pill: root.theme == DSSegmentedControlTheme.pill;
+    property <float> count: max(1, root.items.length);
+    property <length> inset: root.is-pill ? 3px : 4px;
+    property <length> gap: 2px;
+    property <length> seg-width: (root.width - 2 * root.inset - root.gap * (root.count - 1)) / root.count;
+    property <length> seg-height: root.height - 2 * root.inset;
+
+    height: 36px;
+    border-radius: root.is-pill ? 18px : DSTheme.radius-md;
+    background: root.is-pill ? DSTheme.bg-module : DSTheme.bg-hover;
+    opacity: root.enabled ? 1.0 : 0.45;
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+    }
+
+    Rectangle {
+        x: root.inset + root.current * (root.seg-width + root.gap);
+        y: root.inset;
+        width: root.seg-width;
+        height: root.seg-height;
+        border-radius: root.is-pill ? root.seg-height / 2 : DSTheme.radius-sm;
+        background: root.is-pill ? DSTheme.accent-fill : DSTheme.bg-layer-1;
+        border-width: root.is-pill ? 0px : 1px;
+        border-color: DSTheme.border-l2;
+
+        animate x {
+            duration: DSTheme.duration-normal;
+            easing: ease-in-out;
+        }
+        animate width {
+            duration: DSTheme.duration-normal;
+            easing: ease-in-out;
+        }
+        animate height {
+            duration: DSTheme.duration-normal;
+            easing: ease-in-out;
+        }
+        animate background { duration: DSTheme.duration-fast; }
+    }
+
+    for label[idx] in root.items: Rectangle {
+        x: root.inset + idx * (root.seg-width + root.gap);
+        y: root.inset;
+        width: root.seg-width;
+        height: root.seg-height;
+        border-radius: root.is-pill ? root.seg-height / 2 : DSTheme.radius-sm;
+
+        Text {
+            text: label;
+            color: root.is-pill
+                ? (root.current == idx ? DSTheme.label-on-accent : DSTheme.label-secondary)
+                : (root.current == idx ? DSTheme.label-primary : DSTheme.label-secondary);
+            font-family: DSTheme.font-sans;
+            font-size: DSTheme.font-md;
+            font-weight: DSTheme.weight-medium;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: 100%;
+            height: 100%;
+            overflow: elide;
+        }
+
+        TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: root.enabled ? pointer : default;
+            clicked => {
+                if (root.current != idx) {
+                    root.current = idx;
+                    root.changed(idx);
+                }
+            }
+        }
+    }
+}

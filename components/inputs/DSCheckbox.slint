@@ -1,0 +1,123 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+
+export enum DSCheckboxTheme {
+    default,
+    accent,
+}
+
+export component DSCheckbox inherits Rectangle {
+    in-out property <bool> checked: false;
+    in-out property <bool> indeterminate: false;
+    in property <string> text;
+    in property <DSCheckboxTheme> theme: DSCheckboxTheme.default;
+    in property <bool> enabled: true;
+    out property <bool> has-focus: fs.has-focus;
+    callback toggled(bool);
+
+    property <bool> hovered: ta.has-hover && root.enabled;
+    property <bool> active: root.checked || root.indeterminate;
+    property <brush> fill: root.theme == DSCheckboxTheme.accent ? DSTheme.accent-fill : DSTheme.primary-fill;
+    property <brush> on-fill: root.theme == DSCheckboxTheme.accent ? DSTheme.label-on-accent : DSTheme.label-on-primary;
+
+    height: 24px;
+    opacity: root.enabled ? 1.0 : 0.45;
+
+    accessible-role: checkbox;
+    accessible-label: root.text;
+    accessible-checked: root.checked;
+
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (root.enabled && (event.text == " " || event.text == "\n")) {
+                root.indeterminate = false;
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+                return accept;
+            }
+            return reject;
+        }
+
+        ta := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: root.enabled ? pointer : default;
+            clicked => {
+                fs.focus();
+                root.indeterminate = false;
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            cross-axis-alignment: center;
+            padding-left: 3px;
+            padding-right: 3px;
+
+            Rectangle {
+                width: 22px;
+                height: 22px;
+                border-radius: 6px;
+                border-width: fs.has-focus ? 2px : 0px;
+                border-color: DSTheme.focus-ring;
+                background: rgba(0, 0, 0, 0);
+
+                Rectangle {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 16px;
+                    height: 16px;
+                    border-radius: DSTheme.radius-xs;
+                    background: root.active ? root.fill : DSTheme.bg-input;
+                    border-width: root.active ? 0px : 1px;
+                    border-color: root.hovered ? DSTheme.label-tertiary : DSTheme.border-l4;
+
+                    animate background { duration: DSTheme.duration-fast; }
+
+                    if root.indeterminate: Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 8px;
+                        height: 2px;
+                        border-radius: 1px;
+                        background: root.on-fill;
+                    }
+
+                    if root.checked && !root.indeterminate: DSIcon {
+                        icon: DSIconName.check;
+                        size: 12px;
+                        tint: root.on-fill;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                    }
+                }
+            }
+
+            Text {
+                text: root.text;
+                color: root.enabled ? DSTheme.label-primary : DSTheme.label-tertiary;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-base;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

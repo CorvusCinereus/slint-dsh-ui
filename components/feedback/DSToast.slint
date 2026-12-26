@@ -1,0 +1,129 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+import {
+    DSIconButton,
+    DSIconButtonSize,
+    DSIconButtonTheme,
+} from "../buttons/DSIconButton.slint";
+import { DSShadow } from "../internal/DSShadow.slint";
+
+export enum DSToastTheme {
+    default,
+    success,
+    warning,
+    danger,
+}
+
+/// Floating notification pill. Toast surfaces stay dark in both themes, like
+/// DeepSeek Harness. Position it yourself in an overlay (it has a fixed width).
+export component DSToast inherits Rectangle {
+    in property <string> text;
+    in property <string> action-label;
+    in property <DSToastTheme> theme: DSToastTheme.default;
+    in property <bool> closable: false;
+    callback action();
+    callback closed();
+
+    property <brush> tone:
+        root.theme == DSToastTheme.success ? DSTheme.success
+        : root.theme == DSToastTheme.warning ? DSTheme.warning
+        : root.theme == DSToastTheme.danger ? DSTheme.danger
+        : DSTheme.toast-action;
+
+    property <DSIconName> glyph:
+        root.theme == DSToastTheme.success ? DSIconName.check-circle
+        : root.theme == DSToastTheme.warning ? DSIconName.warning
+        : root.theme == DSToastTheme.danger ? DSIconName.alert
+        : DSIconName.sparkles;
+
+    width: 380px;
+    height: 48px;
+    background: transparent;
+
+    DSShadow {
+        width: 100%;
+        height: 100%;
+        radius: DSTheme.radius-lg;
+        lift: 4px;
+        strength: 2;
+    }
+
+    Rectangle {
+        background: DSTheme.bg-toast;
+        border-radius: DSTheme.radius-lg;
+
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: root.closable ? 8px : 12px;
+            spacing: 10px;
+            cross-axis-alignment: center;
+
+            DSIcon {
+                icon: root.glyph;
+                size: 18px;
+                tint: root.tone;
+            }
+
+            Text {
+                text: root.text;
+                color: DSTheme.label-on-toast;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-base;
+                font-weight: DSTheme.weight-medium;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+
+            if root.action-label != "": Rectangle {
+                background: action-ta.has-hover ? rgba(255, 255, 255, 0.10) : rgba(0, 0, 0, 0);
+                border-radius: DSTheme.radius-sm;
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    alignment: center;
+                    cross-axis-alignment: center;
+
+                    Text {
+                        text: root.action-label;
+                        color: DSTheme.toast-action;
+                        font-family: DSTheme.font-sans;
+                        font-size: DSTheme.font-md;
+                        font-weight: DSTheme.weight-semibold;
+                        vertical-alignment: center;
+                    }
+                }
+
+                action-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.action(); }
+                }
+            }
+
+            if root.closable: DSIconButton {
+                icon: DSIconName.close;
+                label: "Dismiss";
+                theme: DSIconButtonTheme.primary;
+                size: DSIconButtonSize.sm;
+                clicked => { root.closed(); }
+            }
+        }
+    }
+}

@@ -1,0 +1,77 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSCardTheme {
+    /// Independent card on the page surface (DSH card fill, 20px radius).
+    default,
+    /// Recessed section / stat tile (16px radius, module fill).
+    inset,
+    /// Brand tinted highlight card.
+    accent,
+}
+
+/// Rounded surface card. Grows with its content; extra content goes between
+/// the optional header and the card padding through the default children.
+export component DSCard inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <DSCardTheme> theme: DSCardTheme.default;
+
+    property <bool> is-inset: root.theme == DSCardTheme.inset;
+
+    background: root.theme == DSCardTheme.inset ? DSTheme.bg-module
+        : root.theme == DSCardTheme.accent ? DSTheme.bg-accent-soft
+        : DSTheme.bg-card;
+
+    border-radius: root.is-inset ? DSTheme.radius-lg : DSTheme.radius-xl;
+    border-width: 1px;
+    border-color: root.theme == DSCardTheme.accent ? DSTheme.accent.transparentize(0.72)
+        : root.theme == DSCardTheme.inset ? DSTheme.border-l1
+        : DSTheme.border-l1;
+
+    VerticalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        spacing: 10px;
+
+        if root.title != "" || root.subtitle != "": VerticalLayout {
+            spacing: 3px;
+
+            if root.title != "": Text {
+                text: root.title;
+                color: DSTheme.label-primary;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-lg;
+                font-weight: DSTheme.weight-semibold;
+                wrap: word-wrap;
+            }
+
+            if root.subtitle != "": Text {
+                text: root.subtitle;
+                color: DSTheme.label-secondary;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-md;
+                wrap: word-wrap;
+            }
+        }
+
+        @children
+    }
+}

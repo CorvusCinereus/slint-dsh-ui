@@ -1,0 +1,86 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSTagTheme {
+    neutral,
+    outline,
+    solid,
+    quiet,
+    success,
+    info,
+    warning,
+    danger,
+}
+
+export component DSTag inherits Rectangle {
+    in property <string> text;
+    in property <DSTagTheme> theme: DSTagTheme.neutral;
+    in property <bool> show-dot: false;
+
+    property <brush> fill:
+        root.theme == DSTagTheme.solid ? DSTheme.label-primary
+        : root.theme == DSTagTheme.neutral ? DSTheme.bg-module
+        : root.theme == DSTagTheme.success ? DSTheme.bg-success-soft
+        : root.theme == DSTagTheme.info ? DSTheme.bg-info-soft
+        : root.theme == DSTagTheme.warning ? DSTheme.bg-warning-soft
+        : root.theme == DSTagTheme.danger ? DSTheme.bg-danger-soft
+        : rgba(0, 0, 0, 0);
+
+    property <brush> fg:
+        root.theme == DSTagTheme.solid ? DSTheme.bg-layer-3
+        : root.theme == DSTagTheme.outline ? DSTheme.label-tertiary
+        : root.theme == DSTagTheme.quiet ? DSTheme.label-tertiary
+        : root.theme == DSTagTheme.neutral ? DSTheme.label-secondary
+        : root.theme == DSTagTheme.success ? DSTheme.success
+        : root.theme == DSTagTheme.info ? DSTheme.info
+        : root.theme == DSTagTheme.warning ? DSTheme.warning
+        : DSTheme.danger;
+
+    height: 20px;
+    border-radius: 10px;
+    background: root.fill;
+    border-width: root.theme == DSTagTheme.outline ? 1px : 0px;
+    border-color: DSTheme.border-l4;
+
+    // Keep the dot as an overlay instead of a layout child so the tag stays
+    // content-sized when placed in a HorizontalLayout.
+    if root.show-dot: Rectangle {
+        x: 6px;
+        y: (parent.height - self.height) / 2;
+        width: 5px;
+        height: 5px;
+        border-radius: 3px;
+        background: root.fg;
+    }
+
+    HorizontalLayout {
+        padding-left: root.show-dot ? 16px : 8px;
+        padding-right: 8px;
+        spacing: 5px;
+        alignment: start;
+
+        Text {
+            text: root.text;
+            color: root.fg;
+            font-family: DSTheme.font-sans;
+            font-size: DSTheme.font-xs;
+            font-weight: DSTheme.weight-medium;
+            vertical-alignment: center;
+        }
+    }
+}

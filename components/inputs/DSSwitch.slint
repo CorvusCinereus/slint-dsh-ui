@@ -1,0 +1,87 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSSwitchTheme {
+    default,
+    accent,
+}
+
+export component DSSwitch inherits Rectangle {
+    in-out property <bool> checked: false;
+    /// Accessible name (not painted; pair with a visible label in the layout).
+    in property <string> label;
+    in property <DSSwitchTheme> theme: DSSwitchTheme.default;
+    in property <bool> enabled: true;
+    out property <bool> has-focus: fs.has-focus;
+    callback toggled(bool);
+
+    property <bool> is-accent: root.theme == DSSwitchTheme.accent;
+    property <brush> on-fill: root.is-accent ? DSTheme.accent-fill : DSTheme.primary-fill;
+    property <brush> on-fill-hover: root.is-accent ? DSTheme.accent-fill-hover : DSTheme.primary-fill-hover;
+    property <brush> on-thumb: root.is-accent ? DSTheme.label-on-accent : DSTheme.label-on-primary;
+
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: root.checked ? (ta.has-hover && root.enabled ? root.on-fill-hover : root.on-fill) : DSTheme.border-l3;
+    border-width: fs.has-focus ? 2px : 0px;
+    border-color: DSTheme.focus-ring;
+    opacity: root.enabled ? 1.0 : 0.4;
+
+    animate background { duration: DSTheme.duration-fast; }
+
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checked: root.checked;
+
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (root.enabled && (event.text == " " || event.text == "\n")) {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+                return accept;
+            }
+            return reject;
+        }
+
+        ta := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: root.enabled ? pointer : default;
+            clicked => {
+                fs.focus();
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+            }
+        }
+
+        Rectangle {
+            width: 16px;
+            height: 16px;
+            x: root.checked ? 18px : 2px;
+            y: 2px;
+            border-radius: 8px;
+            background: root.checked ? root.on-thumb : DSTheme.switch-thumb;
+
+            animate x {
+                duration: DSTheme.duration-fast;
+                easing: ease-in-out;
+            }
+            animate background { duration: DSTheme.duration-fast; }
+        }
+    }
+}

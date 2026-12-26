@@ -1,0 +1,61 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+
+/// Breadcrumb trail. The last entry is styled as the current page.
+export component DSBreadcrumb inherits HorizontalLayout {
+    in property <[string]> items;
+    callback item-clicked(int);
+
+    height: 24px;
+    spacing: 0;
+    alignment: start;
+
+    for part[idx] in root.items: Rectangle {
+        height: 24px;
+        border-radius: 6px;
+        background: crumb-ta.has-hover && idx < root.items.length - 1 ? DSTheme.bg-hover : rgba(0, 0, 0, 0);
+
+        HorizontalLayout {
+            padding-left: 6px;
+            padding-right: 6px;
+            spacing: 4px;
+            alignment: center;
+
+            if idx > 0: DSIcon {
+                icon: DSIconName.chevron-right;
+                size: 12px;
+                tint: DSTheme.label-tertiary;
+            }
+
+            Text {
+                text: part;
+                color: idx == root.items.length - 1 && !crumb-ta.has-hover ? DSTheme.label-primary : DSTheme.label-secondary;
+                font-family: DSTheme.font-sans;
+                font-size: DSTheme.font-md;
+                font-weight: idx == root.items.length - 1 ? DSTheme.weight-medium : DSTheme.weight-regular;
+                vertical-alignment: center;
+            }
+        }
+
+        crumb-ta := TouchArea {
+            mouse-cursor: idx < root.items.length - 1 ? pointer : default;
+            clicked => { root.item-clicked(idx); }
+        }
+    }
+}

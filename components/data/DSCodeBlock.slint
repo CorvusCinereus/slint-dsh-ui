@@ -1,0 +1,149 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+import { DSIcon, DSIconName } from "../icons/DSIcon.slint";
+import {
+    DSIconButton,
+    DSIconButtonSize,
+    DSIconButtonTheme,
+} from "../buttons/DSIconButton.slint";
+
+export enum DSCodeBlockTheme {
+    /// Monospace code card with a language label header.
+    code,
+    /// Terminal card with traffic-light dots and a prompt mark.
+    terminal,
+}
+
+/// Code / terminal snippet card (16px radius, mono font, header bar).
+export component DSCodeBlock inherits Rectangle {
+    in property <string> code;
+    in property <string> language: "slint";
+    in property <string> title;
+    in property <DSCodeBlockTheme> theme: DSCodeBlockTheme.code;
+    in property <bool> show-header: true;
+    in property <bool> show-copy: true;
+    callback copy-requested(string);
+
+    property <bool> is-terminal: root.theme == DSCodeBlockTheme.terminal;
+    property <string> caption:
+        root.title != "" ? root.title
+        : root.is-terminal ? "terminal"
+        : root.language;
+
+    background: DSTheme.bg-code;
+    border-radius: DSTheme.radius-lg;
+    border-width: 1px;
+    border-color: DSTheme.border-l1;
+    clip: true;
+
+    VerticalLayout {
+        spacing: 0;
+
+        if root.show-header: Rectangle {
+            background: DSTheme.bg-code-header;
+            border-width: 0px;
+            border-color: DSTheme.border-l1;
+
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 8px;
+                padding-top: 7px;
+                padding-bottom: 7px;
+                spacing: 8px;
+                cross-axis-alignment: center;
+
+                if root.is-terminal: HorizontalLayout {
+                    spacing: 6px;
+                    cross-axis-alignment: center;
+
+                    Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 5px;
+                        background: #ff5f57;
+                    }
+
+                    Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 5px;
+                        background: #febc2e;
+                    }
+
+                    Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 5px;
+                        background: #28c840;
+                    }
+                }
+
+                if !root.is-terminal: DSIcon {
+                    icon: DSIconName.code;
+                    size: 14px;
+                    tint: DSTheme.label-tertiary;
+                }
+
+                Text {
+                    text: root.caption;
+                    color: DSTheme.label-tertiary;
+                    font-family: root.is-terminal ? DSTheme.font-mono : DSTheme.font-sans;
+                    font-size: DSTheme.font-sm;
+                    font-weight: DSTheme.weight-medium;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+
+                if root.show-copy: DSIconButton {
+                    icon: DSIconName.copy;
+                    label: "Copy";
+                    theme: DSIconButtonTheme.ghost;
+                    size: DSIconButtonSize.sm;
+                    clicked => { root.copy-requested(root.code); }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 12px;
+            padding-bottom: 14px;
+            spacing: 8px;
+            cross-axis-alignment: start;
+
+            if root.is-terminal: Text {
+                text: "$";
+                color: DSTheme.accent;
+                font-family: DSTheme.font-mono;
+                font-size: DSTheme.font-sm;
+                font-weight: DSTheme.weight-semibold;
+            }
+
+            Text {
+                text: root.code;
+                color: root.is-terminal ? DSTheme.label-primary : DSTheme.label-primary;
+                font-family: DSTheme.font-mono;
+                font-size: DSTheme.font-sm;
+                horizontal-stretch: 1;
+                wrap: no-wrap;
+            }
+        }
+    }
+}

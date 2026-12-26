@@ -1,0 +1,62 @@
+// Copyright (C) 2026 CorvusCinereus <kamenrider2024@163.com>
+//
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 of the License.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+import { DSTheme } from "../../theme/tokens.slint";
+
+export enum DSAvatarTheme {
+    neutral,
+    accent,
+    success,
+    warning,
+    violet,
+}
+
+export component DSAvatar inherits Rectangle {
+    in property <string> initials;
+    in property <DSAvatarTheme> theme: DSAvatarTheme.neutral;
+    in property <length> avatar-size: 36px;
+
+    property <brush> fill:
+        root.theme == DSAvatarTheme.accent ? DSTheme.accent-fill
+        : root.theme == DSAvatarTheme.success ? DSTheme.bg-success-soft
+        : root.theme == DSAvatarTheme.warning ? DSTheme.bg-warning-soft
+        : root.theme == DSAvatarTheme.violet ? DSTheme.bg-accent-soft
+        : DSTheme.bg-selected;
+
+    property <brush> fg:
+        root.theme == DSAvatarTheme.accent ? DSTheme.label-on-accent
+        : root.theme == DSAvatarTheme.success ? DSTheme.success
+        : root.theme == DSAvatarTheme.warning ? DSTheme.warning
+        : root.theme == DSAvatarTheme.violet ? DSTheme.done
+        : DSTheme.label-primary;
+
+    width: root.avatar-size;
+    height: root.avatar-size;
+    border-radius: root.avatar-size / 2;
+    background: root.fill;
+
+    Text {
+        text: root.initials;
+        color: root.fg;
+        font-family: DSTheme.font-sans;
+        font-size: root.avatar-size * 0.36;
+        font-weight: DSTheme.weight-semibold;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: 100%;
+        height: 100%;
+    }
+}
